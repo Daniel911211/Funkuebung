@@ -299,7 +299,7 @@ views:
           - show_name: true
             show_icon: true
             type: button
-            entity: light.pc_licht
+            entity: light.og_wohnzimmer_pc_licht
             name: LED PC
             tap_action:
               action: toggle
@@ -307,7 +307,7 @@ views:
           - show_name: true
             show_icon: true
             type: button
-            entity: light.led_sofa
+            entity: light.og_wohnzimmer_led_sofa
             name: LED Sofa
             tap_action:
               action: toggle
@@ -363,7 +363,7 @@ views:
           - show_name: true
             show_icon: true
             type: button
-            entity: light.led_kuche
+            entity: light.og_kuche_led_kuche
             name: LED
             tap_action:
               action: toggle
@@ -403,7 +403,7 @@ views:
           - show_name: true
             show_icon: true
             type: button
-            entity: light.led_schlafzimmer
+            entity: light.og_schlafzimmer_led_schlafzimmer
             name: LED TV
             tap_action:
               action: toggle
