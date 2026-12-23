@@ -48,21 +48,30 @@ verlässlichen reinen Distanzmodus bietet und der ursprüngliche Auslöser (Umwe
   Straßenverbindung nehmen. Prüfen, ob OSRM-Profil/Parameter das leisten
   (z. B. `exclude`, anderes Profil) oder ein anderer Routing-Ansatz nötig ist.
 
-### [ ] GPS-Standortprüfung für Stationsoberfläche
+### [ ] GPS-Standortprüfung an den Stationen (Muss)
 
-**Status:** offen · später fachlich ausarbeiten
+**Status:** offen · am 2026-12-23 vom Nutzer als **Muss** festgelegt (zweiter
+Prüfbericht, Punkt J) · gebündelt umsetzen · Priorität: hoch · ersetzt die
+frühere Fassung „später fachlich ausarbeiten"
 
-- **Ziel:** station.html prüft optional, ob das Handy/Fahrzeug im Bereich der
-  richtigen Station ist.
-- **Idee:** Button „Standort prüfen" → Browser-GPS lokal abfragen → Entfernung
-  zur echten Station → Status (innerhalb/außerhalb Radius, ungenau, verweigert,
-  keine Koordinaten).
-- **Vorab klären:** GPS nur Warnung oder Pflicht? · Aufgabe/Lagebild/Code
-  sperren oder sichtbar lassen? · akzeptable Genauigkeit? · Entfernung anzeigen? ·
-  Verhalten bei GPS-Fehlern?
-- **Randbedingungen:** keine Standortdaten speichern/übertragen · QR-Link bleibt
+- **Ziel:** `station.html` öffnet eine Station erst, wenn das Gerät im
+  eingestellten **GPS-Radius** um den Kartenpunkt der Station ist. Vorher
+  erscheint ein Hinweis, dass die Besatzung noch nicht an der Station ist.
+- **Festgelegt:**
+  - **Kartenpunkt und Radius je Station werden exportiert** (heute fehlt beides
+    im Export; das Feld „GPS-Radius" der Routenplanung bekommt damit seine
+    Funktion).
+  - **Station ohne Kartenpunkt gilt als unvollständig** und stoppt den Export.
+  - **Bei GPS-Problemen hilft der Mastercode** (Übungsleitung).
+- **Randbedingungen / „Nicht ändern":** keine Standortdaten speichern oder
+  übertragen (Prüfung nur lokal im Browser) · QR-Link bleibt
   `station.html?s=<echte-station>&fhz=<fahrzeug-id>` · Laufnummer und echte
-  Stationsnummer getrennt lassen · erst nach fachlicher Rückfrage umsetzen.
+  Stationsnummer getrennt lassen · Alt-Exporte ohne Koordinaten bleiben lesbar ·
+  `CLAUDE.md` (Datenmodell, Vollständigkeit) beim Umsetzen mit anpassen.
+- **Vorlage:** Repository `schnitzeljagd`, `js/station-view.js` (dort ist die
+  Umkreisprüfung bereits gebaut).
+- **Vorab klären:** Verhalten bei ungenauer Ortung/verweigerter Freigabe
+  (Hinweistext) · Koordinaten stehen dann in der öffentlichen Datei.
 
 ### [ ] Positionscode-Liste für ELW / Übungsleitung — Druck/Export (Restpunkt)
 
@@ -262,6 +271,95 @@ ausgewählt) · gebündelt umsetzen · Priorität: niedrig
 - **Vorab klären:** Nur noch die Platzierung. Vorschlag: Auswahl neben dem
   Suchfeld in der Karte.
 
+### [ ] Planungstool: Vorschau der Stationsseite
+
+**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt A,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Im Planungstool Fahrzeug und Station wählen und die Ansicht der
+  Besatzung direkt aus der Planung sehen, ohne vorher zu veröffentlichen.
+- **Randbedingungen / „Nicht ändern":** Ergänzt „Übung testen" (prüft das
+  Freischalten), ersetzt es nicht. Darstellung muss der echten `station.html`
+  entsprechen; `data/uebung.json` unberührt.
+
+### [ ] Funkaufträge an feste Stationskennung binden
+
+**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt B,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: hoch
+
+- **Ziel:** Funkaufträge hängen an der festen Kennung der Station (`id`) statt
+  an der Stationsnummer und wandern beim **Löschen und Verschieben** von
+  Stationen mit. Vor dem Löschen einer Station nennt das Tool die betroffenen
+  Funkaufträge.
+- **Randbedingungen / „Nicht ändern":** Bestehende Planungen beim Laden
+  migrieren. Export (`relaySend`/`relayRecv`/`relayElw`) und QR-Logik (echte
+  Stationsnummer) unverändert. Im Test am 2026-12-23 zeigte ein Funkauftrag
+  nach dem Löschen von Station 1 ohne Meldung auf eine andere Station.
+
+### [ ] Stationsplanung: Zählung und Fahrzeugrouten sofort aktualisieren
+
+**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt D,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Zählung „Stationen vollständig" und Liste „Automatische
+  Fahrzeugrouten" nach jeder Änderung (z. B. Adresse) neu aufbauen, nicht erst
+  nach dem Neuladen.
+
+### [ ] Druck/Export: Abgleich der Planung mit dem Live-Stand
+
+**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt E,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Der Bereich Druck/Export liest die veröffentlichte
+  `data/uebung.json` und vergleicht sie **inhaltlich** mit der Planung:
+  gleich → grün, abweichend → gelb, sonst „Live-Stand nicht abrufbar".
+- **Randbedingungen / „Nicht ändern":** Muss auch **nach einem Import** einer
+  Planung stimmen (Vergleich über den Inhalt, nicht über einen gemerkten
+  Zeitpunkt). **Lädt nichts hoch**, nur lesend. Lösungssatz weiterhin nie im
+  Klartext in der Datei.
+
+### [ ] Lösungssatz: längerer Satz gilt als fertig
+
+**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt F,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Ist der Satz länger als die Zahl der Plätze, gilt der Bereich als
+  vollständig und zeigt neutral z. B. „8 Zeichen für die Übungsleitung" statt
+  rot „Zu viel: 8" (stellt das Verhalten von v1.19 wieder her).
+- **Randbedingungen:** **Zum Testen einbauen und schauen, wie es läuft** – so
+  bauen, dass es leicht zurückgenommen werden kann. Verteilung und
+  Vorgabewörter unverändert.
+
+### [ ] Stationsplanung: je Station anzeigen, was fehlt
+
+**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt H,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Bei einer unvollständigen Station steht der Grund (z. B. „Adresse
+  fehlt") mit Sprung zum passenden Feld, auch wenn es in einem anderen Bereich
+  liegt.
+- **Randbedingungen:** **Darstellung vor dem Bau dem Nutzer zeigen.**
+
+### [ ] Funkaufträge: Erklärtext kürzen
+
+**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt L,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: niedrig
+
+- **Ziel:** Erklärtext im Bereich Funkaufträge ersetzen durch: „Der Sender
+  sieht das Wort an seiner Station und funkt es. Der Empfänger gibt es ein, dann
+  wird der Code frei." Der übrige Inhalt kommt ins Handbuch.
+
+### [ ] Grunddaten: „Gespeichert um …" statt Knopf „Speichern"
+
+**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt M,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: niedrig
+
+- **Ziel:** Knopf „Speichern" in den Grunddaten entfällt; stattdessen steht
+  nach jeder automatischen Speicherung „Gespeichert um <Uhrzeit>".
+
+Die Punkte C und G des zweiten Prüfberichts sind die Einträge „leeres Rätsel"
+und „zu kurzer Lösungssatz" weiter oben.
+
 ### Aus dem Prüfbericht vom 2026-12-23 gestrichen (nicht umsetzen)
 
 Vom Nutzer am 2026-12-23 abgelehnt: 2 (Schritte nach Neuladen merken),
@@ -271,6 +369,11 @@ Vom Nutzer am 2026-12-23 abgelehnt: 2 (Schritte nach Neuladen merken),
 Code zusammenlegen), 16 (Leaflet selbst ablegen), 17 (Planungstool am Handy –
 geplant wird nur am PC), 18 (Sammelzettel – Besatzungen schreiben selbst mit),
 Beobachtungsbogen Funkdisziplin, Musterlösung Lagemeldung.
+
+Aus dem zweiten Prüfbericht gestrichen: I (Koordinaten von Hand eintragen),
+K (Laufnummer in der Stationsauswahl der Funkaufträge – Zuordnung bleibt im
+Hintergrund), N (weitere Fahrzeuge anlegen), O (Einsatzort auf der QR-Karte),
+P (Prüfliste für QR-Karten).
 
 ### [ ] ELW-Koordination – Ausbauideen (Folgepunkte)
 
