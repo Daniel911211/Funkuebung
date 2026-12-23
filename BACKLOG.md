@@ -330,9 +330,9 @@ vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
   bauen, dass es leicht zurückgenommen werden kann. Verteilung und
   Vorgabewörter unverändert.
 
-### [ ] Stationsplanung: je Station anzeigen, was fehlt
+### [x] Stationsplanung: je Station anzeigen, was fehlt
 
-**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt H,
+**Status:** erledigt mit index v1.41.0 (2026-12-23), Darstellung vom Nutzer freigegeben (Liste klappt unter der Status-Pille auf) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt H,
 vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Bei einer unvollständigen Station steht der Grund (z. B. „Adresse

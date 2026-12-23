@@ -650,11 +650,12 @@ body {
 /* --- Stationsliste: Verwaltung -------------------------------------------*/
 .station-toolbar { margin-bottom: 14px; }
 /* Feste, gleichmäßige Spaltenbreiten über <colgroup> (table-layout:fixed):
-   Nr. 6 | Bezeichnung 28 | Aufgabe kurz 42 | Lagebilder 10 | Aktionen 14 (%). */
+   Nr. 6 | Überschrift 30 | Aufgabentyp 20 | Status 20 | Lagebilder 10 | Aktionen 14 (%). */
 .station-list-table { table-layout: fixed; }
 .station-list-table .scol-no      { width: 6%; }
-.station-list-table .scol-title   { width: 28%; }
-.station-list-table .scol-task    { width: 42%; }
+.station-list-table .scol-title   { width: 30%; }
+.station-list-table .scol-task    { width: 20%; }
+.station-list-table .scol-status  { width: 20%; }
 .station-list-table .scol-imgs    { width: 10%; }
 .station-list-table .scol-actions { width: 14%; }
 .station-list-table .col-imgs { text-align: center; font-variant-numeric: tabular-nums; color: var(--text-muted); }
@@ -667,6 +668,23 @@ body {
 .station-list-table .station-cell-title { font-size: .92rem; color: var(--text); }
 .station-list-table .station-cell-task { font-size: .88rem; color: var(--text-muted); }
 .station-list-table .cell-muted { color: var(--text-faint); }
+
+.pill-btn { font-family: inherit; background: transparent; cursor: pointer; }
+.pill-btn:hover, .pill-btn[aria-expanded="true"] { background: var(--surface-2); }
+.pill-btn svg { width: 13px; height: 13px; margin-left: -1px; transition: transform .14s; }
+.pill-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.offen-liste {
+  position: fixed; z-index: 900; min-width: 240px; max-width: 380px; padding: 6px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.offen-liste[hidden] { display: none; }
+.offen-titel { padding: 6px 10px; font-size: .8rem; color: var(--text-muted); }
+.offen-liste button {
+  display: block; width: 100%; padding: 8px 10px; text-align: left; cursor: pointer;
+  font: inherit; font-size: .9rem; line-height: 1.4; color: var(--text); background: transparent; border: 0; border-radius: var(--radius-sm);
+}
+.offen-liste button:hover, .offen-liste button:focus-visible { background: var(--surface); outline: none; }
+.sprungziel { scroll-margin-top: 12px; outline: 2px solid var(--status-prog); outline-offset: 3px; border-radius: var(--radius-sm); }
 
 .station-row { cursor: pointer; transition: background .12s; }
 .station-row:hover td { background: rgba(255,255,255,.02); }
@@ -1018,9 +1036,9 @@ body {
 /* ELW-Übersicht / Positionstabelle: inhaltsorientiert, eigene Spaltenanteile */
 .route-pos-table { table-layout: fixed; }
 .route-pos-table .rcol-no     { width: 8%; }
-.route-pos-table .rcol-addr   { width: 50%; }
-.route-pos-table .rcol-coord  { width: 28%; }
-.route-pos-table .rcol-status { width: 14%; }
+.route-pos-table .rcol-addr   { width: 46%; }
+.route-pos-table .rcol-coord  { width: 25%; }
+.route-pos-table .rcol-status { width: 21%; }
 .route-pos-table input[type="text"] {
   width: 100%;
   background: var(--input-bg);
@@ -1980,6 +1998,7 @@ body {
               <col class="scol-no">
               <col class="scol-title">
               <col class="scol-task">
+              <col class="scol-status">
               <col class="scol-imgs">
               <col class="scol-actions">
             </colgroup>
@@ -1988,6 +2007,7 @@ body {
                 <th class="col-no">Station</th>
                 <th>Stationsüberschrift</th>
                 <th>Aufgabentyp</th>
+                <th>Status</th>
                 <th class="col-imgs">Lagebilder</th>
                 <th class="col-actions">Aktionen</th>
               </tr>
@@ -2344,9 +2364,9 @@ body {
   </div>
 </div>
 
-<!-- Funkaufträge: Routen-Overlay (read-only Einblendung der automatischen
-     Fahrzeugrouten/Laufnummern beim Planen der Funkaufträge; nutzt die
-     Satz-Overlay-Optik. KEIN eigener Bereich/Tab/Nav-Eintrag). -->
+<!-- Aufklappliste „Das fehlt noch" unter einer Status-Pille (per JS gefüllt) -->
+<div class="offen-liste" id="offenListe" hidden></div>
+
 <!-- Vorschau der Stationsseite: zeigt die echte station.html mit der aktuellen Planung -->
 <div class="satz-overlay" id="vorschauOverlay" hidden>
   <div class="satz-backdrop" data-vorschau-close></div>
@@ -2366,6 +2386,9 @@ body {
   </div>
 </div>
 
+<!-- Funkaufträge: Routen-Overlay (read-only Einblendung der automatischen
+     Fahrzeugrouten/Laufnummern beim Planen der Funkaufträge; nutzt die
+     Satz-Overlay-Optik. KEIN eigener Bereich/Tab/Nav-Eintrag). -->
 <div class="satz-overlay" id="funkRouteOverlay" hidden>
   <div class="satz-backdrop" data-funkroute-close></div>
   <div class="satz-dialog" role="dialog" aria-modal="true" aria-labelledby="funkRouteTitle">
@@ -3732,7 +3755,7 @@ body {
 
     if (list.length === 0) {
       var er = document.createElement("tr");
-      er.innerHTML = '<td colspan="5" class="station-empty">Keine Stationen vorhanden. Mit „Station hinzufügen" beginnen.</td>';
+      er.innerHTML = '<td colspan="6" class="station-empty">Keine Stationen vorhanden. Mit „Station hinzufügen" beginnen.</td>';
       body.appendChild(er);
       return;
     }
@@ -3752,6 +3775,7 @@ body {
         '<td class="col-no"><span class="station-no">' + (idx + 1) + '</span></td>' +
         '<td class="station-cell-title">' + (nonEmpty(s.title) ? escapeAttr(s.title) : '<span class="cell-muted">–</span>') + '</td>' +
         '<td class="station-cell-task">' + taskCell + '</td>' +
+        '<td class="station-cell-status"></td>' +
         '<td class="col-imgs">' + imgCell + '</td>' +
         '<td class="col-actions">' + stationActionsHtml(idx, list.length) + '</td>';
 
@@ -3770,6 +3794,88 @@ body {
 
       body.appendChild(tr);
     });
+    updateStationSummary(); /* füllt die Status-Pillen */
+  }
+
+  /* Status einer Station als Pille. Fehlt etwas, ist sie ein Knopf, der darunter
+     die offenen Punkte aufklappt. nurOrt = nur Adresse und Marker (Routenplanung). */
+  function offenePunkte(s, nurOrt) {
+    return stationProblems(s).filter(function (p) { return !nurOrt || p.ziel === "adresse" || p.ziel === "karte"; });
+  }
+  function stationStatusHtml(s, nurOrt) {
+    var offen = offenePunkte(s, nurOrt).length;
+    /* „Offen" nur, wenn wirklich noch nichts eingetragen ist, auch kein Ort und kein Rätsel. */
+    var leer = isStationEmpty(s) && stationPositionStatus(s) === "open" && !s.tasks.some(function (b) { return b.taskType !== "text"; });
+    var st = !offen ? "done" : (nurOrt ? stationPositionStatus(s) : (leer ? "open" : "prog"));
+    var inhalt = '<span class="dot"></span><span class="pill-text">' + STATUS_LABEL[st] + '</span>';
+    if (!offen) return '<span class="status-pill" data-status="' + st + '">' + inhalt + '</span>';
+    return '<button type="button" class="status-pill pill-btn" data-status="' + st + '" data-station="' + escapeAttr(s.id) + '"' + (nurOrt ? ' data-nurort' : '') +
+      ' aria-haspopup="true" aria-expanded="false" title="Anzeigen, was noch fehlt">' + inhalt +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+  }
+  var offenBtn = null, offenTop = 0; /* Pille, deren Liste gerade aufgeklappt ist */
+  function closeOffen() {
+    if (!offenBtn) return;
+    offenBtn.setAttribute("aria-expanded", "false");
+    offenBtn = null;
+    document.getElementById("offenListe").hidden = true;
+  }
+  function openOffen(btn) {
+    var stations = loadStations(), nr = indexOfId(stations, btn.dataset.station), box = document.getElementById("offenListe");
+    box.innerHTML = '<div class="offen-titel">Station ' + (nr + 1) + ': Das fehlt noch</div>' +
+      offenePunkte(stations[nr], btn.hasAttribute("data-nurort")).map(function (p) {
+        return '<button type="button" data-ziel="' + p.ziel + '" data-index="' + p.index + '">' + escapeHTML(p.text) + '</button>';
+      }).join("");
+    box.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () { closeOffen(); gotoProblem(stations[nr].id, b.dataset.ziel, parseInt(b.dataset.index, 10)); });
+    });
+    box.hidden = false;
+    offenBtn = btn;
+    offenTop = btn.getBoundingClientRect().top;
+    btn.setAttribute("aria-expanded", "true");
+    /* Unter der Pille; am unteren bzw. rechten Rand nach oben/links ausweichen. */
+    var r = btn.getBoundingClientRect(), unten = r.bottom + 6 + box.offsetHeight < window.innerHeight;
+    box.style.top = (unten ? r.bottom + 6 : Math.max(8, r.top - 6 - box.offsetHeight)) + "px";
+    box.style.left = Math.min(r.left, window.innerWidth - box.offsetWidth - 12) + "px";
+    box.querySelector("button").focus({ preventScroll: true });
+  }
+  /* Erfassungsphase: Der Klick auf die Pille soll nicht zusätzlich die Zeile wählen. */
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest(".pill-btn"), vorher = offenBtn;
+    if (e.target.closest("#offenListe")) return;
+    closeOffen();
+    if (!btn) return;
+    e.stopPropagation();
+    if (btn !== vorher) openOffen(btn);
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && offenBtn) { var b = offenBtn; closeOffen(); b.focus(); }
+  });
+  window.addEventListener("resize", closeOffen);
+  /* Beim Wegscrollen schließen; ein nachlaufendes Scroll-Ereignis ohne Bewegung zählt nicht. */
+  document.addEventListener("scroll", function () {
+    if (offenBtn && Math.abs(offenBtn.getBoundingClientRect().top - offenTop) > 2) closeOffen();
+  }, true);
+  function gotoProblem(id, ziel, index) {
+    var el;
+    if (ziel === "adresse" || ziel === "karte") {
+      showSection("routen");
+      var sel = document.getElementById("routeStationSelect"), nr = indexOfId(loadStations(), id);
+      sel.value = id;
+      if (ziel === "karte") {
+        el = document.getElementById("routeMap");
+        flashMapHint("Station " + (nr + 1) + " ist ausgewählt. Jetzt auf die Karte klicken, um den Marker zu setzen.");
+      } else el = document.querySelectorAll("#routePosBody .rpos-addr")[nr];
+    } else {
+      selectStation(id);
+      el = ziel === "titel" ? document.getElementById("detTitle")
+         : ziel === "bild" ? document.querySelectorAll("#detImageList > *")[index]
+         : document.querySelector('[data-tbproblem="' + index + '"]').parentNode;
+    }
+    el.scrollIntoView({ block: el.offsetHeight > window.innerHeight / 2 ? "start" : "center" });
+    if (el.tagName === "INPUT") el.focus({ preventScroll: true });
+    el.classList.add("sprungziel");
+    setTimeout(function () { el.classList.remove("sprungziel"); }, 1800);
   }
 
   function selectStation(id) {
@@ -4194,6 +4300,12 @@ body {
     el.innerHTML =
       'Stationen vollständig: <strong>' + complete + '</strong> von <strong>' + list.length + '</strong>' +
       ' · Lagebilder: <strong>' + images + '</strong>';
+    /* Status-Pillen der Stationsliste; nur bei Änderung neu, damit ein Klick
+       nicht ins Leere geht, während die Liste gerade nachzieht. */
+    document.querySelectorAll("#stationTableBody .station-cell-status").forEach(function (td, i) {
+      var html = list[i] ? stationStatusHtml(list[i], false) : "";
+      if (td.dataset.html !== html) { td.innerHTML = html; td.dataset.html = html; }
+    });
   }
 
   /* ======================================================================
@@ -4822,8 +4934,7 @@ body {
       function setStatusCell() {
         var fresh = loadStations();
         var cur = fresh[indexOfId(fresh, s.id)] || s;
-        var st = stationPositionStatus(cur);
-        statusCell.innerHTML = '<span class="status-pill" data-status="' + st + '"><span class="dot"></span><span class="pill-text">' + STATUS_LABEL[st] + '</span></span>';
+        statusCell.innerHTML = stationStatusHtml(cur, true);
       }
       setStatusCell();
 
@@ -7299,7 +7410,7 @@ body {
       '<h4>Lagebilder</h4>' +
       '<p>Bilder kommen aus der „Bildersammlung“ oder über eine Bild-URL. Bei einem Bild sehen es alle Fahrzeuge. Ab zwei Bildern musst du jedem Bild mindestens ein Fahrzeug zuordnen. Mit „Lagebild auf Stationsseite ausblenden“ verschwindet die Karte ganz.</p>' +
       '<h4>Wann ist eine Station vollständig?</h4>' +
-      '<p>Sie braucht eine Stationsüberschrift, aus der Routenplanung Adresse und Marker, und Rätsel oder Fragen müssen fertig ausgefüllt sein. Fehlt bei einem Rätsel oder einer Frage etwas, steht es in Gelb direkt an der Aufgabe. Solange eine Station unvollständig ist, gibt es keinen Export.</p>' +
+      '<p>Sie braucht eine Stationsüberschrift, aus der Routenplanung Adresse und Marker, und Rätsel oder Fragen müssen fertig ausgefüllt sein. Klick in der Liste auf „Offen“ oder „In Bearbeitung“, dann klappt auf, was fehlt. In der Routenplanung geht das genauso für Adresse und Marker. Ein Klick auf einen Punkt bringt dich zum passenden Feld. Solange eine Station unvollständig ist, gibt es keinen Export.</p>' +
       '<h4>Vorschau</h4>' +
       '<p>Der Knopf „Vorschau“ zeigt die Station so, wie die Besatzung sie sieht. Oben wählst du Fahrzeug und Station. Die Antworten zum Durchklicken stehen darüber. Das geht auch, wenn noch etwas fehlt.</p>' +
       '<h4>Station löschen oder verschieben</h4>' +

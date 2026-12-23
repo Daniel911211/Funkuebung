@@ -310,7 +310,9 @@ Token-Werte wie der `:root`-Block in `index.html`.
   Umkreis und nennt vorher weder Einsatzort noch Aufgabe; Mastercode öffnet ohne
   GPS. Station ohne Kartenpunkt = unvollständig. Standort nie speichern/übertragen.
   Fehlt `gps` (Alt-Export) → keine Prüfung.
-- **Vollständigkeit:** einzige Quelle ist `stationProblems` (index v1.41.0).
+- **Vollständigkeit:** einzige Quelle ist `stationProblems` (index v1.41.0). Die
+  Status-Pillen (`stationStatusHtml`) klappen daraus auf, was fehlt; `ziel` jedes
+  Punkts muss in `gotoProblem` ein Feld treffen.
 - **Funkaufträge** verweisen in der Planung über `stationId`; `stationNr` wird beim
   Laden daraus abgeleitet und nicht gespeichert.
 - **Vorschau** (index v1.41.0) nutzt wie „Übung testen" die echte `station.html`

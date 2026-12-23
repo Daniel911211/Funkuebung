@@ -634,11 +634,12 @@
     /* true = Entscheidung gefallen (offen oder sicher außerhalb). */
     function bewerten(pos, letzteChance){
       var dist=distanzMeter(pos, gps), genau=pos.accuracy||0;
-      if(!letzteChance && genau>Math.max(gps.radius,50)) return false; /* noch zu ungenau */
+      var grenzfall=dist>gps.radius && dist-genau<=gps.radius; /* könnte trotzdem im Umkreis sein */
+      if(!letzteChance && (genau>Math.max(gps.radius,50) || grenzfall)) return false; /* noch zu ungenau */
       if(dist<=gps.radius){ oeffnen(); return true; }
       gpsStopp();
       zeige("Ihr seid noch nicht an der Station.", "Entfernung: "+fmtMeter(dist)+". Die Station öffnet sich ab "+fmtMeter(gps.radius)+"."+
-        (genau>gps.radius ? " Das GPS ist gerade ungenau (etwa "+fmtMeter(genau)+"). Bitte ins Freie gehen, im Browser den genauen Standort erlauben und erneut prüfen." : ""));
+        (genau>gps.radius || grenzfall ? " Das GPS ist gerade ungenau (etwa "+fmtMeter(genau)+"). Bitte ins Freie gehen, im Browser den genauen Standort erlauben und erneut prüfen." : ""));
       return true;
     }
     function fehler(text){ gpsStopp(); zeige("Standort nicht verfügbar", text+" Hilft das nicht, bitte die Übungsleitung per Funk informieren."); }

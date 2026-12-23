@@ -29,6 +29,9 @@ Stand 1.41.0 (Punkte aus dem zweiten Prüfbericht vom 2026-12-23):
 - **Vollständigkeit aus einer Quelle** (`stationProblems`); der Export nennt je
   Station, was fehlt. Zählung „Stationen vollständig" und Fahrzeugrouten ziehen
   sofort nach.
+- **Anzeigen, was je Station fehlt**: Spalte „Status" in der Stationsliste; Klick auf
+  „In Bearbeitung"/„Offen" klappt die fehlenden Punkte auf, Klick auf einen Punkt
+  springt zum Feld (`gotoProblem`). Ebenso in der Routenplanung (nur Adresse/Marker).
 - **Grunddaten**: „Gespeichert um …" statt Knopf „Speichern".
 - **Funkaufträge**: Erklärtext gekürzt, Rest im Handbuch. Handbuch nachgezogen.
 
