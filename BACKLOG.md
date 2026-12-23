@@ -254,13 +254,14 @@ ausgewählt) · gebündelt umsetzen · Priorität: niedrig
 - **Ziel:** Die Adresssuche in der Karte hängt nicht mehr fest „Neuhof,
   Landkreis Fulda, Hessen" an; der Ort ist wählbar (für Übungen am Rand von
   Neuhof bzw. in Nachbargemeinden).
-- **Randbedingungen / „Nicht ändern":** Neuhof bleibt voreingestellt. Keine
-  Beispielorte fest im Code.
-- **Vorab klären:** Darstellung offen (Nutzer wünscht „eine Auswahl").
-  Vorschlag: Auswahl neben dem Suchfeld mit „Neuhof" (voreingestellt), den
-  Nachbargemeinden zum Antippen und „Anderer Ort" zum Eintippen. **Welche
-  Gemeinden in die Liste kommen, vor dem Bau mit dem Nutzer klären** (keine
-  Liste ohne seine Angabe festlegen).
+- **Randbedingungen / „Nicht ändern":** Neuhof bleibt voreingestellt. Liste
+  der Orte laut Nutzer (2026-12-23): **Neuhof, Flieden, Kalbach** sowie
+  **„Anderer Ort"** zum Eintippen. **Eichenzell nicht.** Keine weiteren Orte
+  ohne Angabe des Nutzers. (Im Sprachanruf als „Kahlbach" erkannt, gemeint ist
+  die Gemeinde Kalbach.)
+- **Vorab klären:** Nur noch die Darstellung (Nutzer wünscht „eine Auswahl").
+  Vorschlag: Auswahl neben dem Suchfeld, Orte zum Antippen, „Anderer Ort" mit
+  Eingabefeld.
 
 ### Aus dem Prüfbericht vom 2026-12-23 gestrichen (nicht umsetzen)
 
