@@ -123,6 +123,155 @@ Nutzer ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität
   aufnehmen? (im Prüfbericht Teil von Punkt 3, vom Nutzer nicht ausdrücklich
   gewählt)
 
+### [ ] Lösungssatz: Zeichen je Fahrzeug gemischt auf die Stationen verteilen
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 1, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: hoch
+
+- **Ziel:** Innerhalb eines Fahrzeugs liegen die Zeichen nicht mehr in
+  Routenreihenfolge (W1P1, W1P2, …), sondern gemischt auf seinen Stationen, damit
+  der nächste Positionscode nicht erratbar ist. Zusätzlich **nicht blockierende
+  Warnung** im Planungstool, wenn eine Station ohne Funken lösbar ist (kein
+  ELW-Rückwort/Funkwort als Freigabe vor der Code-Eingabe).
+- **Randbedingungen / „Nicht ändern":**
+  - **Positionscode bleibt die Position des Zeichens im Lösungssatz**
+    (`W<Wort>P<Position>`), Format und Erzeugung (`loesungCodeMap`) unverändert.
+  - Feste Zeichenblöcke je Fahrzeug bleiben (kein Mischen über Fahrzeuge).
+  - Vorgabewörter der Übungsleitung, Routenplanung, QR-Links unverändert.
+  - `station.html` vergleicht weiter nur Strings; Lösungssatz nie im Klartext
+    exportieren.
+- **Vorab klären:** Mischung stabil halten (gleiche Planung → gleiche
+  Verteilung, kein Neuwürfeln bei jedem Export) · Darstellung in der
+  Lösungssatz-Übersicht.
+
+### [ ] station.html: verständliche Meldung bei Ladefehler mit „Erneut versuchen"
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 5, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Kommen die Übungsdaten nicht an, nennt die Stationsseite fehlenden
+  Empfang als möglichen Grund und bietet eine Schaltfläche „Erneut versuchen".
+- **Randbedingungen / „Nicht ändern":** Kein Offline-Speicher, kein
+  localStorage; Gate-/Code-Logik unverändert; nur `station.html`.
+
+### [ ] Export: Abbruch bei zu kurzem Lösungssatz
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 6, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Reicht der Lösungssatz nicht für alle aktiven Fahrzeuge × Stationen,
+  bricht der `data/uebung.json`-Export ab und nennt die Zahl der fehlenden
+  Zeichen (analog zur `invalid-start`-Prüfung).
+- **Randbedingungen / „Nicht ändern":** **Zu lange Sätze bleiben erlaubt**
+  (Rest = Vorgabewörter der Übungsleitung). Vorhandene Anzeige „Fehlen: X" im
+  Bereich Lösungssatz bleibt.
+
+### [ ] elw.html: einklappbare Fahrzeuge, Stand und Uhrzeiten
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 8, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Fahrzeugkarten einklappbar, je Fahrzeug Stand „n von N erledigt",
+  dazu Uhrzeit für „Auftrag erteilt" und „erledigt".
+- **Randbedingungen / „Nicht ändern":**
+  - **Vor dem Bau dem Nutzer einen Entwurf zeigen.**
+  - Status weiter nur lokal (localStorage), keine Online-Übertragung.
+  - Kein Lösungssatz/`char` in `elw.html`.
+  - Die weiter unten vorgemerkten ELW-Wünsche (Stationsübersicht, Links/QR je
+    Fahrzeug) bleiben davon unberührt.
+
+### [ ] station.html: Hell-Dunkel-Umschalter und deutlichere Beschriftungen
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 10, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: niedrig
+
+- **Ziel:** Umschalter auf helle Darstellung für Übungen bei Tageslicht; kleine
+  Beschriftungen (`--text-faint`) kontrastreicher.
+- **Randbedingungen / „Nicht ändern":** **Dunkel bleibt Standard.** Token-Werte
+  des Styleguides für die dunkle Ansicht unverändert; helle Ansicht als eigener
+  Token-Satz, gedeckte Töne.
+- **Vorab klären:** Merken der Wahl (die Stationsseite nutzt bisher kein
+  localStorage) oder Umschalten je Seitenaufruf.
+
+### [ ] Export: Name der Übungsleitung nicht mehr exportieren
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 12, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** `meta.leader` bleibt nur in der Planung und entfällt im
+  `data/uebung.json`-Export; `elw.html` zeigt ohne Namen eine Kopfkarte ohne
+  Lücke.
+- **Randbedingungen / „Nicht ändern":** Alt-Exporte mit `leader` bleiben
+  lesbar. `CLAUDE.md` (Datenmodell) beim Umsetzen mit anpassen. Der Name bleibt
+  im bisherigen Git-Verlauf stehen.
+
+### [ ] Planungstool: Knopf „Übung testen" schaltet den Export frei
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 15, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: hoch – vor den übrigen Punkten
+
+- **Ziel:** Knopf „Übung testen" im Bereich Druck/Export spielt die Übung durch
+  (jedes aktive Fahrzeug, jede Station: Rätselantwort, Funkwort, Positionscode →
+  Zeichen erscheint) und zeigt das Ergebnis grün oder rot als Liste. Der Export
+  der Stationsdaten (`data/uebung.json`) ist **gesperrt, bis der Test bestanden
+  ist**, und sperrt sich nach jeder Änderung an der Planung wieder.
+- **Randbedingungen / „Nicht ändern":**
+  - **„Planung exportieren" (Sicherung) bleibt immer offen.**
+  - **Kein Test bei GitHub** (keine Actions/CI).
+  - Derselbe Test dient bei Umbauten am Tool als Kontrolle mit einer Testübung;
+    keine Testdaten in Live-Dateien.
+  - Bestehende Export-Prüfungen (Vollständigkeit, `invalid-start`) bleiben.
+- **Vorab klären:** Test nutzt die echte Freischaltlogik von `station.html`
+  (Hash-/Code-Vergleich) – wie ohne doppelten Code einbinden?
+
+### [ ] Handbuch (`MANUAL_CONTENT`) füllen
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 20, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: niedrig – ganz zum Schluss
+
+- **Ziel:** Die eingebaute Bedienungsanleitung des Planungstools schreiben
+  (Agent `handbuch`); bisher sind alle Kapitel leer.
+- **Randbedingungen:** Erst nach Umsetzung der übrigen vorgemerkten Punkte,
+  damit der neue Stand beschrieben wird.
+
+### [ ] Stationsplanung: leeres Rätsel / leere Auswahlfrage gilt als unvollständig
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 21, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Ist bei Aufgabentyp Rätsel oder Multiple-Choice kein Inhalt gepflegt
+  (Frage, Optionen, richtige Antwort bzw. Antwortwort), steht die Station auf
+  „in Bearbeitung" und der Export stoppt (`isStationComplete`).
+- **Randbedingungen / „Nicht ändern":** Gilt je Aufgaben-Block. Im Test am
+  2026-12-23 bestätigt: Station mit leerem MC-Block zählte als vollständig und
+  wurde ohne Aufgabe exportiert.
+
+### [ ] Routenplanung: Ort der Adresssuche wählbar
+
+**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 22, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: niedrig
+
+- **Ziel:** Die Adresssuche in der Karte hängt nicht mehr fest „Neuhof,
+  Landkreis Fulda, Hessen" an; der Ort ist wählbar (für Übungen am Rand von
+  Neuhof bzw. in Nachbargemeinden).
+- **Randbedingungen / „Nicht ändern":** Neuhof bleibt voreingestellt. Keine
+  Beispielorte fest im Code.
+- **Vorab klären:** Darstellung offen (Nutzer wünscht „eine Auswahl").
+  Vorschlag: Auswahl neben dem Suchfeld mit „Neuhof" (voreingestellt), den
+  Nachbargemeinden zum Antippen und „Anderer Ort" zum Eintippen. **Welche
+  Gemeinden in die Liste kommen, vor dem Bau mit dem Nutzer klären** (keine
+  Liste ohne seine Angabe festlegen).
+
+### Aus dem Prüfbericht vom 2026-12-23 gestrichen (nicht umsetzen)
+
+Vom Nutzer am 2026-12-23 abgelehnt: 2 (Schritte nach Neuladen merken),
+4 (längerer Mastercode / Schutz der ELW-Ansicht), 7 (Warnung nach QR-Druck),
+9 (Wartezeit bei Auswahlfragen), 11 (Hilfe beim Veröffentlichen – läuft über
+„hochladen" im Chat), 13 (Zeichen zusätzlich verschlüsseln), 14 (gemeinsamen
+Code zusammenlegen), 16 (Leaflet selbst ablegen), 17 (Planungstool am Handy –
+geplant wird nur am PC), 18 (Sammelzettel – Besatzungen schreiben selbst mit),
+Beobachtungsbogen Funkdisziplin, Musterlösung Lagemeldung.
+
 ### [ ] ELW-Koordination – Ausbauideen (Folgepunkte)
 
 **Status:** offen · Grundseite `elw.html` erledigt (siehe „Erledigt"), Ausbau später
