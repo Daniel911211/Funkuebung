@@ -48,21 +48,30 @@ verlässlichen reinen Distanzmodus bietet und der ursprüngliche Auslöser (Umwe
   Straßenverbindung nehmen. Prüfen, ob OSRM-Profil/Parameter das leisten
   (z. B. `exclude`, anderes Profil) oder ein anderer Routing-Ansatz nötig ist.
 
-### [ ] GPS-Standortprüfung für Stationsoberfläche
+### [x] GPS-Standortprüfung an den Stationen (Muss)
 
-**Status:** offen · später fachlich ausarbeiten
+**Status:** erledigt mit index v1.41.0 / station v1.5.0 (2026-12-23) · ursprünglich am 2026-12-23 vom Nutzer als **Muss** festgelegt (zweiter
+Prüfbericht, Punkt J) · gebündelt umsetzen · Priorität: hoch · ersetzt die
+frühere Fassung „später fachlich ausarbeiten"
 
-- **Ziel:** station.html prüft optional, ob das Handy/Fahrzeug im Bereich der
-  richtigen Station ist.
-- **Idee:** Button „Standort prüfen" → Browser-GPS lokal abfragen → Entfernung
-  zur echten Station → Status (innerhalb/außerhalb Radius, ungenau, verweigert,
-  keine Koordinaten).
-- **Vorab klären:** GPS nur Warnung oder Pflicht? · Aufgabe/Lagebild/Code
-  sperren oder sichtbar lassen? · akzeptable Genauigkeit? · Entfernung anzeigen? ·
-  Verhalten bei GPS-Fehlern?
-- **Randbedingungen:** keine Standortdaten speichern/übertragen · QR-Link bleibt
+- **Ziel:** `station.html` öffnet eine Station erst, wenn das Gerät im
+  eingestellten **GPS-Radius** um den Kartenpunkt der Station ist. Vorher
+  erscheint ein Hinweis, dass die Besatzung noch nicht an der Station ist.
+- **Festgelegt:**
+  - **Kartenpunkt und Radius je Station werden exportiert** (heute fehlt beides
+    im Export; das Feld „GPS-Radius" der Routenplanung bekommt damit seine
+    Funktion).
+  - **Station ohne Kartenpunkt gilt als unvollständig** und stoppt den Export.
+  - **Bei GPS-Problemen hilft der Mastercode** (Übungsleitung).
+- **Randbedingungen / „Nicht ändern":** keine Standortdaten speichern oder
+  übertragen (Prüfung nur lokal im Browser) · QR-Link bleibt
   `station.html?s=<echte-station>&fhz=<fahrzeug-id>` · Laufnummer und echte
-  Stationsnummer getrennt lassen · erst nach fachlicher Rückfrage umsetzen.
+  Stationsnummer getrennt lassen · Alt-Exporte ohne Koordinaten bleiben lesbar ·
+  `CLAUDE.md` (Datenmodell, Vollständigkeit) beim Umsetzen mit anpassen.
+- **Vorlage:** Repository `schnitzeljagd`, `js/station-view.js` (dort ist die
+  Umkreisprüfung bereits gebaut).
+- **Vorab klären:** Verhalten bei ungenauer Ortung/verweigerter Freigabe
+  (Hinweistext) · Koordinaten stehen dann in der öffentlichen Datei.
 
 ### [ ] Positionscode-Liste für ELW / Übungsleitung — Druck/Export (Restpunkt)
 
@@ -78,6 +87,293 @@ verlässlichen reinen Distanzmodus bietet und der ursprüngliche Auslöser (Umwe
 - **Randbedingungen:** Positionscode-Format `W<Wortnummer>P<Zeichenposition>` nicht
   ändern · Codes exakt passend zu station.html · Lösungssatz nie im Klartext in
   `data/uebung.json` · nur für ELW/Übungsleitung, nicht für Teilnehmer.
+
+### [x] Funkaufträge: vorgegebener Funkkanal je Funkauftrag
+
+**Status:** erledigt mit index v1.40.0 / station v1.4.0 · Auswahl je Kanalzeile getrennt nach TMO/DMO, Anzeige bei Sender **und** Empfänger auf der Stationsseite, nicht in `elw.html` (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (aus dem Prüfbericht, vom Nutzer
+ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität: mittel
+
+- **Ziel:** Je Funkauftrag kann im Planungstool ein Funkkanal vorgegeben werden.
+  Die Stationsseite zeigt ihn dem Sender in der Karte „Funkauftrag" mit an
+  (z. B. „… per Funk an LF durchgeben, auf <Kanal>"), damit die Besatzung auch
+  das Umschalten am Gerät übt.
+- **Randbedingungen / „Nicht ändern":**
+  - Zur Auswahl stehen **ausschließlich die Funkkanäle aus den Grunddaten der
+    jeweiligen Übung** (`radioChannels`, TMO/DMO). **Keine fest hinterlegten
+    Kanäle** im Code, keine Beispielwerte.
+  - Kanalvorgabe ist **optional**; ohne Vorgabe bleibt die Anzeige wie bisher
+    (Alt-Exporte und alte Leser kompatibel, neues Exportfeld optional).
+  - Wird ein in einem Funkauftrag gewählter Kanal in den Grunddaten geändert
+    oder gelöscht, muss das im Funkauftrag sichtbar werden (kein verwaister
+    Kanal im Export).
+  - Reine Anzeige: keine Prüfung, ob der Kanal eingehalten wurde. Funkwort-,
+    Hash- und Gate-Logik sowie `from`/`to` unverändert.
+- **Vorab klären:** Anzeige auch beim Empfänger und in `elw.html`? · Auswahl je
+  Kanalzeile getrennt nach TMO/DMO oder ganze Zeile?
+
+### [x] Planung: Erinnerung an die Sicherung (Planung exportieren)
+
+**Status:** erledigt mit index v1.40.0 · gelber Knopf „Planung sichern" in der Kopfzeile (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (aus dem Prüfbericht, Punkt 3, vom
+Nutzer ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität: mittel
+
+- **Ziel:** Das Planungstool erinnert an die Sicherung der Planung, wenn seit
+  dem letzten „Planung exportieren" Änderungen gemacht wurden. Die Erinnerung
+  führt mit einem Klick zum vorhandenen Export (Sicherungsdatei im
+  Download-Ordner).
+- **Randbedingungen / „Nicht ändern":**
+  - **Nur die Erinnerung.** Kein automatisches Schreiben in einen gewählten
+    Ordner (File System Access), keine zweite Kopie im Browser, kein Server.
+  - Vorhandenen Export „Planung exportieren" und das Format der Planungsdatei
+    unverändert weiterverwenden.
+  - Nicht blockierend, kein Dialog bei jeder Eingabe.
+  - Nur `index.html`; `data/uebung.json`, `station.html`, `elw.html` unberührt.
+- **Vorab klären:** Ort und Form der Erinnerung (Kopfzeile, Übersicht oder beim
+  Schließen der Seite) · Meldung bei fehlgeschlagenem Speichern im Browser mit
+  aufnehmen? (im Prüfbericht Teil von Punkt 3, vom Nutzer nicht ausdrücklich
+  gewählt)
+
+### [x] Lösungssatz: Zeichen je Fahrzeug gemischt auf die Stationen verteilen
+
+**Status:** erledigt mit index v1.40.0 / station v1.4.0 · Mischung fest je Übungstitel, Datum, Fahrzeug und Stationszahl; Stationsseite nennt den Positionscode beim Zeichen zum Mitnotieren (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 1, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: hoch
+
+- **Ziel:** Innerhalb eines Fahrzeugs liegen die Zeichen nicht mehr in
+  Routenreihenfolge (W1P1, W1P2, …), sondern gemischt auf seinen Stationen, damit
+  der nächste Positionscode nicht erratbar ist. Zusätzlich **nicht blockierende
+  Warnung** im Planungstool, wenn eine Station ohne Funken lösbar ist (kein
+  ELW-Rückwort/Funkwort als Freigabe vor der Code-Eingabe).
+- **Randbedingungen / „Nicht ändern":**
+  - **Positionscode bleibt die Position des Zeichens im Lösungssatz**
+    (`W<Wort>P<Position>`), Format und Erzeugung (`loesungCodeMap`) unverändert.
+  - Feste Zeichenblöcke je Fahrzeug bleiben (kein Mischen über Fahrzeuge).
+  - Vorgabewörter der Übungsleitung, Routenplanung, QR-Links unverändert.
+  - `station.html` vergleicht weiter nur Strings; Lösungssatz nie im Klartext
+    exportieren.
+- **Vorab klären:** Mischung stabil halten (gleiche Planung → gleiche
+  Verteilung, kein Neuwürfeln bei jedem Export) · Darstellung in der
+  Lösungssatz-Übersicht.
+
+### [x] station.html: verständliche Meldung bei Ladefehler mit „Erneut versuchen"
+
+**Status:** erledigt mit station v1.4.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 5, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Kommen die Übungsdaten nicht an, nennt die Stationsseite fehlenden
+  Empfang als möglichen Grund und bietet eine Schaltfläche „Erneut versuchen".
+- **Randbedingungen / „Nicht ändern":** Kein Offline-Speicher, kein
+  localStorage; Gate-/Code-Logik unverändert; nur `station.html`.
+
+### [x] Export: Abbruch bei zu kurzem Lösungssatz
+
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 6, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Reicht der Lösungssatz nicht für alle aktiven Fahrzeuge × Stationen,
+  bricht der `data/uebung.json`-Export ab und nennt die Zahl der fehlenden
+  Zeichen (analog zur `invalid-start`-Prüfung).
+- **Randbedingungen / „Nicht ändern":** **Zu lange Sätze bleiben erlaubt**
+  (Rest = Vorgabewörter der Übungsleitung). Vorhandene Anzeige „Fehlen: X" im
+  Bereich Lösungssatz bleibt.
+
+### [x] elw.html: einklappbare Fahrzeuge, Stand und Uhrzeiten
+
+**Status:** erledigt mit elw v1.5.0 (2026-12-23), Entwurf vom Nutzer freigegeben · ursprünglich vorgemerkt am 2026-12-23 (Prüfbericht Punkt 8, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Fahrzeugkarten einklappbar, je Fahrzeug Stand „n von N erledigt",
+  dazu Uhrzeit für „Auftrag erteilt" und „erledigt".
+- **Randbedingungen / „Nicht ändern":**
+  - **Vor dem Bau dem Nutzer einen Entwurf zeigen.**
+  - Status weiter nur lokal (localStorage), keine Online-Übertragung.
+  - Kein Lösungssatz/`char` in `elw.html`.
+  - Die weiter unten vorgemerkten ELW-Wünsche (Stationsübersicht, Links/QR je
+    Fahrzeug) bleiben davon unberührt.
+
+### [x] station.html: Hell-Dunkel-Umschalter und deutlichere Beschriftungen
+
+**Status:** erledigt mit station v1.4.0 · Wahl wird je Gerät gemerkt (`station_ansicht_v1`) (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 10, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: niedrig
+
+- **Ziel:** Umschalter auf helle Darstellung für Übungen bei Tageslicht; kleine
+  Beschriftungen (`--text-faint`) kontrastreicher.
+- **Randbedingungen / „Nicht ändern":** **Dunkel bleibt Standard.** Token-Werte
+  des Styleguides für die dunkle Ansicht unverändert; helle Ansicht als eigener
+  Token-Satz, gedeckte Töne.
+- **Vorab klären:** Merken der Wahl (die Stationsseite nutzt bisher kein
+  localStorage) oder Umschalten je Seitenaufruf.
+
+### [x] Export: Name der Übungsleitung nicht mehr exportieren
+
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 12, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** `meta.leader` bleibt nur in der Planung und entfällt im
+  `data/uebung.json`-Export; `elw.html` zeigt ohne Namen eine Kopfkarte ohne
+  Lücke.
+- **Randbedingungen / „Nicht ändern":** Alt-Exporte mit `leader` bleiben
+  lesbar. `CLAUDE.md` (Datenmodell) beim Umsetzen mit anpassen. Der Name bleibt
+  im bisherigen Git-Verlauf stehen.
+
+### [x] Planungstool: Knopf „Übung testen" schaltet den Export frei
+
+**Status:** erledigt mit index v1.40.0 / station v1.4.0 · bedient die echte `station.html` im unsichtbaren Rahmen, kein doppelter Code (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 15, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: hoch – vor den übrigen Punkten
+
+- **Ziel:** Knopf „Übung testen" im Bereich Druck/Export spielt die Übung durch
+  (jedes aktive Fahrzeug, jede Station: Rätselantwort, Funkwort, Positionscode →
+  Zeichen erscheint) und zeigt das Ergebnis grün oder rot als Liste. Der Export
+  der Stationsdaten (`data/uebung.json`) ist **gesperrt, bis der Test bestanden
+  ist**, und sperrt sich nach jeder Änderung an der Planung wieder.
+- **Randbedingungen / „Nicht ändern":**
+  - **„Planung exportieren" (Sicherung) bleibt immer offen.**
+  - **Kein Test bei GitHub** (keine Actions/CI).
+  - Derselbe Test dient bei Umbauten am Tool als Kontrolle mit einer Testübung;
+    keine Testdaten in Live-Dateien.
+  - Bestehende Export-Prüfungen (Vollständigkeit, `invalid-start`) bleiben.
+- **Vorab klären:** Test nutzt die echte Freischaltlogik von `station.html`
+  (Hash-/Code-Vergleich) – wie ohne doppelten Code einbinden?
+
+### [x] Handbuch (`MANUAL_CONTENT`) füllen
+
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 20, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: niedrig – ganz zum Schluss
+
+- **Ziel:** Die eingebaute Bedienungsanleitung des Planungstools schreiben
+  (Agent `handbuch`); bisher sind alle Kapitel leer.
+- **Randbedingungen:** Erst nach Umsetzung der übrigen vorgemerkten Punkte,
+  damit der neue Stand beschrieben wird.
+
+### [x] Stationsplanung: leeres Rätsel / leere Auswahlfrage gilt als unvollständig
+
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 21, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Ist bei Aufgabentyp Rätsel oder Multiple-Choice kein Inhalt gepflegt
+  (Frage, Optionen, richtige Antwort bzw. Antwortwort), steht die Station auf
+  „in Bearbeitung" und der Export stoppt (`isStationComplete`).
+- **Randbedingungen / „Nicht ändern":** Gilt je Aufgaben-Block. Im Test am
+  2026-12-23 bestätigt: Station mit leerem MC-Block zählte als vollständig und
+  wurde ohne Aufgabe exportiert.
+
+### [x] Routenplanung: Ort der Adresssuche wählbar
+
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 22, vom Nutzer
+ausgewählt) · gebündelt umsetzen · Priorität: niedrig
+
+- **Ziel:** Die Adresssuche in der Karte hängt nicht mehr fest „Neuhof,
+  Landkreis Fulda, Hessen" an; der Ort ist wählbar (für Übungen am Rand von
+  Neuhof bzw. in Nachbargemeinden).
+- **Randbedingungen / „Nicht ändern":** Laut Nutzer (2026-12-23, letzte
+  Fassung) hat die Auswahl **nur zwei Einträge: „Neuhof" (voreingestellt) und
+  „Anderer Ort" mit Eingabefeld.** **Keine weiteren Gemeinden fest
+  hinterlegen** (die zwischenzeitlich genannte Liste Flieden/Kalbach ist damit
+  ersetzt).
+- **Vorab klären:** Nur noch die Platzierung. Vorschlag: Auswahl neben dem
+  Suchfeld in der Karte.
+
+### [x] Planungstool: Vorschau der Stationsseite
+
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt A,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Im Planungstool Fahrzeug und Station wählen und die Ansicht der
+  Besatzung direkt aus der Planung sehen, ohne vorher zu veröffentlichen.
+- **Randbedingungen / „Nicht ändern":** Ergänzt „Übung testen" (prüft das
+  Freischalten), ersetzt es nicht. Darstellung muss der echten `station.html`
+  entsprechen; `data/uebung.json` unberührt.
+
+### [x] Funkaufträge an feste Stationskennung binden
+
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt B,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: hoch
+
+- **Ziel:** Funkaufträge hängen an der festen Kennung der Station (`id`) statt
+  an der Stationsnummer und wandern beim **Löschen und Verschieben** von
+  Stationen mit. Vor dem Löschen einer Station nennt das Tool die betroffenen
+  Funkaufträge.
+- **Randbedingungen / „Nicht ändern":** Bestehende Planungen beim Laden
+  migrieren. Export (`relaySend`/`relayRecv`/`relayElw`) und QR-Logik (echte
+  Stationsnummer) unverändert. Im Test am 2026-12-23 zeigte ein Funkauftrag
+  nach dem Löschen von Station 1 ohne Meldung auf eine andere Station.
+
+### [x] Stationsplanung: Zählung und Fahrzeugrouten sofort aktualisieren
+
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt D,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Zählung „Stationen vollständig" und Liste „Automatische
+  Fahrzeugrouten" nach jeder Änderung (z. B. Adresse) neu aufbauen, nicht erst
+  nach dem Neuladen.
+
+### [x] Druck/Export: Abgleich der Planung mit dem Live-Stand
+
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt E,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Der Bereich Druck/Export liest die veröffentlichte
+  `data/uebung.json` und vergleicht sie **inhaltlich** mit der Planung:
+  gleich → grün, abweichend → gelb, sonst „Live-Stand nicht abrufbar".
+- **Randbedingungen / „Nicht ändern":** Muss auch **nach einem Import** einer
+  Planung stimmen (Vergleich über den Inhalt, nicht über einen gemerkten
+  Zeitpunkt). **Lädt nichts hoch**, nur lesend. Lösungssatz weiterhin nie im
+  Klartext in der Datei.
+
+### [x] Lösungssatz: längerer Satz gilt als fertig
+
+**Status:** erledigt mit index v1.41.0 · testweise, zurücknehmbar über `LANGER_SATZ_IST_FERTIG` (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt F,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Ist der Satz länger als die Zahl der Plätze, gilt der Bereich als
+  vollständig und zeigt neutral z. B. „8 Zeichen für die Übungsleitung" statt
+  rot „Zu viel: 8" (stellt das Verhalten von v1.19 wieder her).
+- **Randbedingungen:** **Zum Testen einbauen und schauen, wie es läuft** – so
+  bauen, dass es leicht zurückgenommen werden kann. Verteilung und
+  Vorgabewörter unverändert.
+
+### [x] Stationsplanung: je Station anzeigen, was fehlt
+
+**Status:** erledigt mit index v1.41.0 (2026-12-23), Darstellung vom Nutzer freigegeben (Liste klappt unter der Status-Pille auf) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt H,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
+
+- **Ziel:** Bei einer unvollständigen Station steht der Grund (z. B. „Adresse
+  fehlt") mit Sprung zum passenden Feld, auch wenn es in einem anderen Bereich
+  liegt.
+- **Randbedingungen:** **Darstellung vor dem Bau dem Nutzer zeigen.**
+
+### [x] Funkaufträge: Erklärtext kürzen
+
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt L,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: niedrig
+
+- **Ziel:** Erklärtext im Bereich Funkaufträge ersetzen durch: „Der Sender
+  sieht das Wort an seiner Station und funkt es. Der Empfänger gibt es ein, dann
+  wird der Code frei." Der übrige Inhalt kommt ins Handbuch.
+
+### [x] Grunddaten: „Gespeichert um …" statt Knopf „Speichern"
+
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt M,
+vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: niedrig
+
+- **Ziel:** Knopf „Speichern" in den Grunddaten entfällt; stattdessen steht
+  nach jeder automatischen Speicherung „Gespeichert um <Uhrzeit>".
+
+Die Punkte C und G des zweiten Prüfberichts sind die Einträge „leeres Rätsel"
+und „zu kurzer Lösungssatz" weiter oben.
+
+### Aus dem Prüfbericht vom 2026-12-23 gestrichen (nicht umsetzen)
+
+Vom Nutzer am 2026-12-23 abgelehnt: 2 (Schritte nach Neuladen merken),
+4 (längerer Mastercode / Schutz der ELW-Ansicht), 7 (Warnung nach QR-Druck),
+9 (Wartezeit bei Auswahlfragen), 11 (Hilfe beim Veröffentlichen – läuft über
+„hochladen" im Chat), 13 (Zeichen zusätzlich verschlüsseln), 14 (gemeinsamen
+Code zusammenlegen), 16 (Leaflet selbst ablegen), 17 (Planungstool am Handy –
+geplant wird nur am PC), 18 (Sammelzettel – Besatzungen schreiben selbst mit),
+Beobachtungsbogen Funkdisziplin, Musterlösung Lagemeldung.
+
+Aus dem zweiten Prüfbericht gestrichen: I (Koordinaten von Hand eintragen),
+K (Laufnummer in der Stationsauswahl der Funkaufträge – Zuordnung bleibt im
+Hintergrund), N (weitere Fahrzeuge anlegen), O (Einsatzort auf der QR-Karte),
+P (Prüfliste für QR-Karten).
 
 ### [ ] ELW-Koordination – Ausbauideen (Folgepunkte)
 

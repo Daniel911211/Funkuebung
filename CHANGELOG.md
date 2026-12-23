@@ -11,6 +11,56 @@ Datei-Kopf synchron halten; den neuen Eintrag hier oben ergänzen.
 
 ## index.html (Planungstool)
 
+Stand 1.41.0 (Punkte aus dem zweiten Prüfbericht vom 2026-12-23):
+- **GPS-Standortprüfung**: Export je Station optional `gps:{lat,lng,radius}`
+  (Kartenpunkt + „GPS-Radius" der Routenplanung). Eine Station ohne Kartenpunkt
+  gilt als unvollständig und stoppt den Export. „Übung testen" prüft außerhalb und
+  innerhalb des Radius. Hinweis in Druck/Export, wenn kein Mastercode gepflegt ist.
+- **Vorschau der Stationsseite** (Stations-Detail und Druck/Export): zeigt die echte
+  `station.html` mit der aktuellen Planung, auch wenn noch etwas fehlt
+  (`buildUebung(true)`), samt Antworten zum Durchklicken.
+- **Funkaufträge hängen an der Stations-id** (`stationId` statt `stationNr`,
+  Umstellung alter Daten beim Start). Vor dem Löschen einer Station nennt das Tool
+  die betroffenen Funkaufträge. Export unverändert.
+- **Live-Stand** in Druck/Export: Inhaltsvergleich der veröffentlichten
+  `data/uebung.json` mit der Planung (grün/gelb/nicht abrufbar), nur lesend.
+- **Längerer Lösungssatz gilt als fertig** („n Zeichen für die Übungsleitung"),
+  testweise; zurücknehmbar über `LANGER_SATZ_IST_FERTIG`.
+- **Vollständigkeit aus einer Quelle** (`stationProblems`); der Export nennt je
+  Station, was fehlt. Zählung „Stationen vollständig" und Fahrzeugrouten ziehen
+  sofort nach.
+- **Anzeigen, was je Station fehlt**: Spalte „Status" in der Stationsliste; Klick auf
+  „In Bearbeitung"/„Offen" klappt die fehlenden Punkte auf, Klick auf einen Punkt
+  springt zum Feld (`gotoProblem`). Ebenso in der Routenplanung (nur Adresse/Marker).
+- **Grunddaten**: „Gespeichert um …" statt Knopf „Speichern".
+- **Funkaufträge**: Erklärtext gekürzt, Rest im Handbuch. Handbuch nachgezogen.
+
+Stand 1.40.0 (Punkte aus dem Prüfbericht vom 2026-12-23):
+- **„Übung testen"** (Druck/Export, `runUebungTest`): öffnet für jedes aktive
+  Fahrzeug und jede Station die echte `station.html` unsichtbar, reicht die noch
+  nicht veröffentlichte Übungsdatei herein (`window.funkuebungTestDaten`) und
+  bedient sie wie eine Besatzung. Erwartungswerte kommen aus der Planung. Der
+  Export der Stationsdaten ist gesperrt, bis der Test bestanden ist, und sperrt
+  sich nach jeder Planungsänderung sowie nach dem Neuladen wieder. „Planung
+  exportieren" bleibt immer offen. Unvollständige Funkaufträge fallen jetzt beim
+  Test auf (früher fielen sie beim Export still weg).
+- **Lösungszeichen gemischt** (`mixedOrder`): feste Blöcke je Fahrzeug bleiben,
+  innerhalb des Blocks ist die Reihenfolge gemischt und je Planung stabil. Der
+  Positionscode bleibt die Stelle im Satz. Neuer, nicht blockierender Hinweis in
+  der Übersicht: „Stationen ohne Freigabe per Funk".
+- **Export bricht bei zu kurzem Lösungssatz ab** und nennt die fehlenden Zeichen;
+  zu lange Sätze bleiben erlaubt.
+- **Leeres oder halb ausgefülltes Rätsel / leere Auswahlfrage** macht die Station
+  unvollständig (`taskBlockProblem`), Hinweis direkt am Aufgaben-Block. Status und
+  Zählung ziehen jetzt auch beim Tippen in Rätsel- und Fragenfeldern nach.
+- **Funkaufträge: Funkkanal (optional)** aus den Grunddaten. Export optional
+  `channel` in `relaySend`/`relayRecv`.
+- **Name der Übungsleitung** (`meta.leader`) wird nicht mehr exportiert.
+- **Sicherungs-Erinnerung**: Knopf „Planung sichern" in der Kopfzeile, solange
+  sich die Planung seit dem letzten Export/Import geändert hat.
+- **Adresssuche**: Ort wählbar, „Neuhof" (voreingestellt) oder „Anderer Ort".
+- **Handbuch** gefüllt (alle Kapitel).
+
 Stand 1.39.0 (Satzsammlung mit Kategorien): Die Satzsammlung (Overlay
 „Lösungssatz erfassen") ist jetzt nach **Kategorien** gruppiert: `fhz4`
 („4 Fahrzeuge · 32 Zeichen"), `fhz5` („5 Fahrzeuge · 40 Zeichen"), `fhz6`
@@ -747,6 +797,22 @@ dreigeteilte Kopfzeile, Handbuch-Overlay, Button-System, Funkkanal-Matrix.
 > Eigene Versionierung, unabhängig von `APP_INFO.version` des Planungstools
 > (zentral in `STATION_APP_INFO.version`, im Footer sichtbar).
 
+Stand 1.5.0 (GPS-Standortprüfung): Enthält die Station `gps:{lat,lng,radius}`, öffnet
+sie sich erst im Umkreis; vorher stehen dort weder Einsatzort noch Aufgabe. Hinweise
+für „zu weit weg", ungenaues GPS und verweigerte Freigabe, dazu „Standort erneut
+prüfen". Der Mastercode öffnet die Station ohne GPS (danach normaler Ablauf). Der
+Standort bleibt auf dem Gerät. Alt-Exporte ohne `gps` laufen ohne Prüfung.
+
+Stand 1.4.0 (Punkte aus dem Prüfbericht vom 2026-12-23): Kommen die Übungsdaten
+nicht an, nennt die Seite fehlenden Empfang als möglichen Grund und bietet
+**„Erneut versuchen"** (Abbruch nach 15 s statt endlosem Laden). Umschalter **Helle/Dunkle
+Ansicht** (Dunkel bleibt Standard, Wahl je Gerät in `station_ansicht_v1`), kleine
+Beschriftungen kontrastreicher. Funkaufträge zeigen den vorgegebenen Funkkanal
+(`channel`, optional). Beim Lösungszeichen steht der **Positionscode zum
+Mitnotieren**, weil die Zeichen seit index v1.40.0 gemischt verteilt sind. Mit dem
+Zusatz `&test=…` übernimmt die Seite die Daten vom Planungstool („Übung testen");
+ohne ihn unverändert. Gate-/Code-Logik unverändert, Alt-Exporte bleiben lesbar.
+
 Stand 1.3.0 (Gate-Anweisungstexte aus der Zelle + Karten-Abstände + Sender-Notier-
 Hinweis): **A)** Die Freischalt-Gates zeigen ihren Hinweistext jetzt aus der Zelle
 (`assign.hintFhz`/`hintElw`, ab index v1.38.0) – fehlt der Text, bleibt der
@@ -897,6 +963,14 @@ Versionsanzeige im Footer, Positionscode-Freischaltung des Lösungszeichens.
 > Eigene Versionierung (zentral in `ELW_APP_INFO.version`, im Footer sichtbar).
 > Lesende Schwesterseite zu station.html für ELW/Übungsleitung; lädt
 > data/uebung.json. Zeigt NIEMALS Lösungssatz/Lösungszeichen (nur Positionscodes).
+
+Stand 1.5.0 (Fahrzeuge einklappbar, Stand, Uhrzeiten): Jede Fahrzeugkarte lässt sich
+auf- und zuklappen (zugeklappt beim Öffnen; ein einzelnes Fahrzeug ist gleich aufgeklappt),
+dazu „Alle aufklappen"/„Alle einklappen". Der Kopf zeigt den Stand („3 von 8 erledigt")
+mit Balken und den laufenden Auftrag bzw. die nächste Station. „Auftrag erteilt" und
+„erledigt" halten die **Uhrzeit** fest. Statusspeicher unverändert lokal unter
+`funkuebung_elw_status_v1`, je Station jetzt `{ s, given, done }`; alte Einträge (nur
+Zahl) gelten weiter, ohne Uhrzeit. Weiterhin kein Lösungssatz/`char`.
 
 Stand 1.4.0 (Optik an das Planungstool angeglichen – Nutzer-Entscheid; sichtbare
 Änderung gewollt): Der `:root`-Block übernimmt die **Token-Werte des

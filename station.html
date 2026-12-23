@@ -9,7 +9,7 @@
   ============================================================================
   FUNKÜBUNG – STATIONSOBERFLÄCHE (station.html)  ·  Layout: Variante B
   ============================================================================
-  Version: 1.3.0 (eigene Versionierung, unabhängig von APP_INFO.version des
+  Version: 1.5.0 (eigene Versionierung, unabhängig von APP_INFO.version des
   Planungstools; zentral in STATION_APP_INFO.version, im Footer sichtbar).
   Versionsverlauf: siehe CHANGELOG.md.
   ============================================================================
@@ -31,10 +31,22 @@
       ("w1p13", "W1P13", "W 1 P 13" gelten gleich)
     - nur bei korrektem Code wird das Lösungszeichen für genau diese
       Fahrzeug-/Stationskombination angezeigt
+
+  STANDORTPRÜFUNG (ab v1.5.0): Enthält die Station einen Kartenpunkt mit Radius
+  (stations[].gps), öffnet sie sich erst im Umkreis. Der Standort wird nur auf dem
+  Gerät verglichen, weder gespeichert noch übertragen. Klappt GPS nicht, öffnet
+  der Mastercode die Station. Ohne gps-Feld (Alt-Export) keine Prüfung.
+
   Keine Versuchssperre, keine Online-Auswertung, keine Rückmeldung, keine Kette.
 
-  Liest data/uebung.json (Base64-Payload, nur leichte Verschleierung). Kein
-  localStorage, keine Planungslogik. index.html wird nicht berührt.
+  Liest data/uebung.json (Base64-Payload, nur leichte Verschleierung). Keine
+  Planungslogik, keine gelösten Schritte im Speicher. Im localStorage steht nur
+  die gewählte Ansicht (hell/dunkel).
+
+  TESTLAUF: Das Planungstool („Übung testen") öffnet diese Seite unsichtbar mit
+  dem Zusatz &test=… und reicht die noch nicht veröffentlichten Übungsdaten
+  selbst herein (window.funkuebungTestDaten, Standort: funkuebungTestStandort);
+  ebenso die Vorschau. Ohne diesen Zusatz ändert sich nichts.
   ============================================================================
 -->
 <style>
@@ -49,10 +61,20 @@
     --font:"Segoe UI","Roboto","Helvetica Neue",system-ui,-apple-system,sans-serif;
     --font-mono:"Consolas","SF Mono","Roboto Mono",ui-monospace,monospace;
   }
+  /* Helle Ansicht für Übungen bei Tageslicht (Umschalter oben). Dunkel ist Standard. */
+  :root[data-ansicht="hell"] {
+    color-scheme:light;
+    --bg:#eceef1; --bg-2:#f3f4f6; --surface:#ffffff; --surface-2:#e6e9ed; --input-bg:#ffffff;
+    --line:#aab1bb; --line-soft:#d3d8de; --text:#16181c; --text-muted:#434a54; --text-faint:#5b636e;
+    --red-soft:rgba(134,22,25,.09); --ok:#1c7341; --warn:#835300;
+  }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;}
   .wrap{max-width:1040px;margin:0 auto;padding:18px 16px 44px;}
-  .meta{font-size:.82rem;color:var(--text-faint);text-align:center;margin-bottom:12px;}
+  .kopfzeile{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .meta{flex:1 1 auto;min-width:0;font-size:.86rem;color:var(--text-muted);}
+  .ansicht-btn{flex:0 0 auto;margin-left:auto;min-height:40px;font:inherit;font-size:.86rem;font-weight:600;padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;}
+  .ansicht-btn:hover{background:var(--surface-2);}
 
   /* Gestapelte Blöcke (Topbar, Aufgabe, Funkauftrag, Freischaltung, Code …)
      bekommen ihren Abstand aus EINER Quelle: dem Flex-Gap von #content.
@@ -60,7 +82,7 @@
   #content{display:flex;flex-direction:column;gap:16px;}
   .topbar{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);position:relative;overflow:hidden;}
   .topbar::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--red);}
-  .st-no{flex:0 0 auto;width:58px;height:58px;border-radius:12px;background:var(--red-soft);border:2px solid var(--red);display:grid;place-items:center;font-family:var(--font-mono);font-weight:800;font-size:2rem;color:#fff;}
+  .st-no{flex:0 0 auto;width:58px;height:58px;border-radius:12px;background:var(--red-soft);border:2px solid var(--red);display:grid;place-items:center;font-family:var(--font-mono);font-weight:800;font-size:2rem;color:var(--text);}
   .topbar h1{margin:0;font-size:1.35rem;font-weight:700;line-height:1.2;}
   .topbar .veh{margin-top:2px;font-size:.95rem;color:var(--text-muted);}
   .topbar .veh b{color:var(--text);font-weight:600;}
@@ -68,7 +90,7 @@
   .grid{display:grid;grid-template-columns:1fr;gap:16px;}
   @media (min-width:760px){ .grid{grid-template-columns:1fr 1fr;align-items:start;} }
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;}
-  .label{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint);margin-bottom:8px;}
+  .label{font-size:.82rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
   .task{font-size:1.05rem;line-height:1.55;color:var(--text-muted);font-weight:400;}
   .aufgabe-text{font-size:1.4rem;line-height:1.35;color:var(--text);font-weight:700;}
   .aufgabe-text + .task{margin-top:16px;}
@@ -77,7 +99,7 @@
   .imgfig{margin:0;}
   .imgfig img{display:block;width:100%;height:auto;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--bg-2);cursor:zoom-in;}
   .imgfig img:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
-  .muted{font-size:.95rem;color:var(--text-faint);font-style:italic;}
+  .muted{font-size:.95rem;color:var(--text-muted);font-style:italic;}
 
   /* Lagebild-Lightbox: Tipp/Klick aufs Lagebild → große Vollbild-Ansicht.
      Schließt per Tipp/Klick irgendwo, ×-Button oder Escape (Tablet/Handy/Desktop). */
@@ -90,7 +112,7 @@
   /* Lösungszeichen – Freischaltung per Positionscode (Abstand via #content-Gap) */
   .code-row{display:flex;flex-wrap:wrap;gap:10px;}
   .code-row input{flex:1 1 220px;min-width:0;background:var(--input-bg);border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--text);font:inherit;font-size:1.05rem;letter-spacing:.04em;padding:12px 14px;text-transform:uppercase;}
-  .code-row input::placeholder{color:var(--text-faint);text-transform:none;letter-spacing:0;}
+  .code-row input::placeholder{color:var(--text-muted);opacity:1;text-transform:none;letter-spacing:0;}
   .code-row input:focus{outline:none;border-color:var(--red);}
   .btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:1rem;font-weight:600;padding:12px 20px;border-radius:var(--radius-sm);border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer;transition:background .14s,border-color .14s;}
   .btn:hover{background:var(--red-strong);border-color:var(--red-strong);}
@@ -115,25 +137,29 @@
 
   /* Mastercode der Übungsleitung: bewusst zurückhaltend, kein auffälliges Feld. */
   .master-card{text-align:center;}
-  .master-toggle{font:inherit;font-size:.82rem;color:var(--text-faint);background:none;border:none;cursor:pointer;padding:6px 10px;text-decoration:underline;text-underline-offset:3px;}
-  .master-toggle:hover{color:var(--text-muted);}
+  .master-toggle{font:inherit;font-size:.86rem;color:var(--text-muted);background:none;border:none;cursor:pointer;padding:6px 10px;text-decoration:underline;text-underline-offset:3px;}
+  .master-toggle:hover{color:var(--text);}
   .master-box{max-width:360px;margin:10px auto 0;text-align:left;}
 
   .letterbox{display:flex;align-items:center;gap:18px;margin-top:14px;}
-  .letter{flex:0 0 auto;width:104px;height:104px;border-radius:var(--radius);display:grid;place-items:center;background:var(--bg-2);border:2px solid var(--ok);font-family:var(--font-mono);font-weight:800;font-size:3.4rem;color:#fff;}
+  .letter{flex:0 0 auto;width:104px;height:104px;border-radius:var(--radius);display:grid;place-items:center;background:var(--bg-2);border:2px solid var(--ok);font-family:var(--font-mono);font-weight:800;font-size:3.4rem;color:var(--text);}
   .letter.space,.letter.empty{color:var(--text-faint);border-color:var(--line);font-weight:400;}
   .letter-note{font-size:1rem;color:var(--text-muted);} .letter-note b{color:var(--text);}
 
   .error{margin-top:16px;background:var(--red-soft);border:1px solid var(--red);border-radius:var(--radius);padding:16px 18px;}
-  .error h2{margin:0 0 6px;font-size:1.05rem;color:var(--red-strong);}
+  .error h2{margin:0 0 6px;font-size:1.05rem;color:var(--text);}
   .error p{margin:0;font-size:.95rem;color:var(--text-muted);}
+  .error .btn{margin-top:14px;}
   .error code{font-family:var(--font-mono);color:var(--text);background:var(--bg-2);padding:1px 5px;border-radius:4px;}
-  .foot{margin-top:22px;text-align:center;font-size:.74rem;color:var(--text-faint);}
+  .foot{margin-top:22px;text-align:center;font-size:.8rem;color:var(--text-muted);}
 </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="meta" id="exMeta"></div>
+    <div class="kopfzeile">
+      <div class="meta" id="exMeta"></div>
+      <button type="button" class="ansicht-btn" id="ansichtBtn">Helle Ansicht</button>
+    </div>
     <div id="content"><p class="muted">Lade Stationsdaten …</p></div>
     <div class="foot" id="stFoot">Stationsoberfläche</div>
   </div>
@@ -146,7 +172,7 @@
   "use strict";
   /* Eigene Version der Stationsoberfläche (unabhängig vom Planungstool).
      Bei künftigen Änderungen an station.html erhöhen; mit Kopf-Kommentar synchron halten. */
-  var STATION_APP_INFO = { name: "Stationsoberfläche", version: "1.3.0" };
+  var STATION_APP_INFO = { name: "Stationsoberfläche", version: "1.5.0" };
 
   function escapeHTML(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
   /* Datum YYYY-MM-DD → DD.MM.YYYY (sonst unverändert anzeigen). */
@@ -175,6 +201,9 @@
     h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);
     return ("00000000"+(h2>>>0).toString(16)).slice(-8)+("00000000"+(h1>>>0).toString(16)).slice(-8);
   }
+
+  /* Vorgegebener Funkkanal eines Funkauftrags (optional, ab index v1.40.0). */
+  function kanalHtml(x){ return nonEmpty(x.channel) ? ' auf Kanal <b>'+escapeHTML(x.channel)+'</b>' : ''; }
 
   function lagebildHtml(station, fhz){
     var images=Array.isArray(station.images)?station.images:[];
@@ -341,7 +370,7 @@
           '<div class="label">Funkauftrag</div>'+
           relaySend.map(function(rs){
             return '<div class="relay-send">'+
-              '<p class="gate-hint">Gib folgendes Wort per Funk an <b>'+escapeHTML(rs.to||"den Empfänger")+'</b> durch:</p>'+
+              '<p class="gate-hint">Gib folgendes Wort per Funk an <b>'+escapeHTML(rs.to||"den Empfänger")+'</b>'+kanalHtml(rs)+' durch:</p>'+
               '<div class="relay-word">'+escapeHTML(rs.word)+'</div>'+
               '<p class="relay-note">Weise den Empfänger an, sich das Wort zu notieren.</p>'+
             '</div>';
@@ -357,7 +386,7 @@
           '<div class="label">Funkwort eingeben</div>'+
           relayRecv.map(function(rr,ri){
             return '<div class="gate-part">'+
-              '<p class="gate-hint">Welches Wort wurde dir von <b>'+escapeHTML(rr.from||"einem anderen Fahrzeug")+'</b> gefunkt?</p>'+
+              '<p class="gate-hint">Welches Wort wurde dir von <b>'+escapeHTML(rr.from||"einem anderen Fahrzeug")+'</b>'+kanalHtml(rr)+' gefunkt?</p>'+
               '<div class="code-row">'+
                 '<input type="text" data-relayinput="'+ri+'" placeholder="Gefunktes Wort" autocomplete="off" spellcheck="false">'+
                 '<button type="button" class="btn" data-relaybtn="'+ri+'">Prüfen</button>'+
@@ -368,22 +397,7 @@
         '</div>';
     }
 
-    /* Mastercode-Karte: nur ein dezenter Button; das Eingabefeld bleibt verborgen,
-       bis die Übungsleitung den Button antippt. */
-    var masterCard = "";
-    if(needMaster){
-      masterCard =
-        '<div class="master-card" id="masterCard">'+
-          '<button type="button" class="master-toggle" id="masterToggle" aria-expanded="false">Übungsleitung</button>'+
-          '<div class="master-box" id="masterBox" hidden>'+
-            '<div class="code-row">'+
-              '<input type="password" id="masterInput" placeholder="Mastercode" autocomplete="off" spellcheck="false">'+
-              '<button type="button" class="btn" id="masterBtn">Freischalten</button>'+
-            '</div>'+
-            '<p class="code-msg" id="masterMsg" role="status" aria-live="polite"></p>'+
-          '</div>'+
-        '</div>';
-    }
+    var masterCard = needMaster ? masterHtml("Freischalten") : "";
 
     document.getElementById("content").innerHTML=
       '<div class="topbar"><div class="st-no">'+escapeHTML(String(laufnr))+'</div>'+
@@ -421,7 +435,7 @@
       else txt=ch;
       document.getElementById("letterReveal").innerHTML=
         '<div class="letterbox"><div class="'+cls+'">'+escapeHTML(txt)+'</div>'+
-        '<div class="letter-note">Lösungszeichen für <b>'+escapeHTML(vehicle.type||vehicle.id)+'</b> an <b>Station '+escapeHTML(String(laufnr))+'</b>. Bitte notieren.</div></div>';
+        '<div class="letter-note">Lösungszeichen für <b>'+escapeHTML(vehicle.type||vehicle.id)+'</b> an <b>Station '+escapeHTML(String(laufnr))+'</b>. '+(expected?'Bitte zusammen mit dem Positionscode <b>'+escapeHTML(expected)+'</b> notieren.':'Bitte notieren.')+'</div></div>';
       var row=document.getElementById("codeRow"); if(row) row.style.display="none";
     }
 
@@ -536,34 +550,119 @@
       }
     }
 
-    /* Mastercode-Override der Übungsleitung: dezenter Button blendet das Eingabefeld
-       ein; korrekter Code → Lösungszeichen direkt (überspringt Gate + Positionscode). */
-    if(needMaster){
-      var mToggle=document.getElementById("masterToggle");
-      var mBox=document.getElementById("masterBox");
-      var mInput=document.getElementById("masterInput");
-      var mBtn=document.getElementById("masterBtn");
-      var mMsg=document.getElementById("masterMsg");
-      function setMasterMsg(t,k){ if(mMsg){ mMsg.textContent=t||""; mMsg.className="code-msg"+(k?" "+k:""); } }
-      if(mToggle) mToggle.addEventListener("click", function(){
-        var open=mBox.hasAttribute("hidden");
-        if(open){ mBox.removeAttribute("hidden"); mToggle.setAttribute("aria-expanded","true"); if(mInput) mInput.focus(); }
-        else { mBox.setAttribute("hidden",""); mToggle.setAttribute("aria-expanded","false"); }
-      });
-      function tryMaster(){
-        if(!nonEmpty(mInput.value)){ setMasterMsg("Bitte den Mastercode eingeben.","warn"); return; }
-        if(hashWord(mInput.value, salt)===masterHash){
-          setMasterMsg("Freigeschaltet – Lösungszeichen sichtbar.","ok");
-          var gc=document.getElementById("gateCard"); if(gc) gc.style.display="none";
-          var mcc=document.getElementById("mcCard"); if(mcc) mcc.style.display="none";
-          var rc=document.getElementById("relayCard"); if(rc) rc.style.display="none";
-          var cc=document.getElementById("codeCard"); if(cc) cc.style.display="";
-          revealLetter();
-        } else { setMasterMsg("Mastercode stimmt nicht.","warn"); }
-      }
-      if(mBtn) mBtn.addEventListener("click", tryMaster);
-      if(mInput) mInput.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); tryMaster(); } });
+    /* Mastercode-Override der Übungsleitung: korrekter Code → Lösungszeichen direkt
+       (überspringt Gate + Positionscode). */
+    if(needMaster) initMaster(masterHash, salt, function(setMasterMsg){
+      setMasterMsg("Freigeschaltet – Lösungszeichen sichtbar.","ok");
+      ["gateCard","mcCard","relayCard"].forEach(function(id){ var c=document.getElementById(id); if(c) c.style.display="none"; });
+      document.getElementById("codeCard").style.display="";
+      revealLetter();
+    });
+  }
+
+  /* Mastercode-Karte: nur ein dezenter Button; das Eingabefeld bleibt verborgen,
+     bis die Übungsleitung den Button antippt. */
+  function masterHtml(btnText){
+    return '<div class="master-card" id="masterCard">'+
+      '<button type="button" class="master-toggle" id="masterToggle" aria-expanded="false">Übungsleitung</button>'+
+      '<div class="master-box" id="masterBox" hidden>'+
+        '<div class="code-row">'+
+          '<input type="password" id="masterInput" placeholder="Mastercode" autocomplete="off" spellcheck="false">'+
+          '<button type="button" class="btn" id="masterBtn">'+btnText+'</button>'+
+        '</div>'+
+        '<p class="code-msg" id="masterMsg" role="status" aria-live="polite"></p>'+
+      '</div>'+
+    '</div>';
+  }
+  function initMaster(masterHash, salt, onOk){
+    var mToggle=document.getElementById("masterToggle"), mBox=document.getElementById("masterBox");
+    var mInput=document.getElementById("masterInput"), mMsg=document.getElementById("masterMsg");
+    function setMasterMsg(t,k){ mMsg.textContent=t||""; mMsg.className="code-msg"+(k?" "+k:""); }
+    mToggle.addEventListener("click", function(){
+      mBox.hidden=!mBox.hidden;
+      mToggle.setAttribute("aria-expanded", String(!mBox.hidden));
+      if(!mBox.hidden) mInput.focus();
+    });
+    function tryMaster(){
+      if(!nonEmpty(mInput.value)){ setMasterMsg("Bitte den Mastercode eingeben.","warn"); return; }
+      if(hashWord(mInput.value, salt)===masterHash) onOk(setMasterMsg);
+      else setMasterMsg("Mastercode stimmt nicht.","warn");
     }
+    document.getElementById("masterBtn").addEventListener("click", tryMaster);
+    mInput.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); tryMaster(); } });
+  }
+
+  /* --- Standortprüfung (ab v1.5.0) ------------------------------------------
+     Kartenpunkt + Radius der Station oder null (Alt-Export → keine Prüfung). */
+  function stationGps(station){
+    var g=station.gps;
+    return g && isFinite(g.lat) && isFinite(g.lng) && g.radius>0 ? g : null;
+  }
+  function distanzMeter(a,b){
+    var rad=Math.PI/180, dLat=(b.lat-a.lat)*rad, dLng=(b.lng-a.lng)*rad;
+    var h=Math.pow(Math.sin(dLat/2),2)+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.pow(Math.sin(dLng/2),2);
+    return 2*6371000*Math.asin(Math.sqrt(h));
+  }
+  function fmtMeter(m){ return m<1000 ? Math.round(m)+" m" : (m/1000).toFixed(1).replace(".",",")+" km"; }
+
+  var GPS_WARTEZEIT_MS=15000, gpsWatch=null, gpsTimer=null;
+  function gpsStopp(){
+    clearTimeout(gpsTimer); gpsTimer=null;
+    if(gpsWatch!==null) navigator.geolocation.clearWatch(gpsWatch);
+    gpsWatch=null;
+  }
+  /* Sperrbildschirm: nennt bewusst weder Einsatzort noch Aufgabe. */
+  function renderStandort(data, station, vehicle, fhz, gps){
+    var assign=(data.assignments && data.assignments[fhz]) ? data.assignments[fhz][String(station.nr)] : null;
+    var laufnr=assign && assign.laufnr>0 ? assign.laufnr : "–";
+    var masterHash=(data.meta && typeof data.meta.masterCode==="string") ? data.meta.masterCode : "";
+    document.getElementById("content").innerHTML=
+      '<div class="topbar"><div class="st-no">'+escapeHTML(String(laufnr))+'</div>'+
+        '<div><h1>Station '+escapeHTML(String(laufnr))+'</h1>'+
+        '<div class="veh"><b>'+escapeHTML(vehicle.type||vehicle.id)+'</b>'+(nonEmpty(vehicle.callsign)?' · '+escapeHTML(vehicle.callsign):'')+'</div></div></div>'+
+      '<div class="card gps-card"><div class="label">Standortprüfung</div>'+
+        '<div class="aufgabe-text" id="gpsTitel" role="status" aria-live="polite"></div>'+
+        '<p class="gate-hint" id="gpsText"></p>'+
+        '<button type="button" class="btn" id="gpsBtn">Standort erneut prüfen</button>'+
+      '</div>'+
+      (nonEmpty(masterHash) ? masterHtml("Station öffnen") : "");
+    function oeffnen(){ gpsStopp(); render(data, station, vehicle, fhz); }
+    function zeige(titel, text){
+      document.getElementById("gpsTitel").textContent=titel;
+      document.getElementById("gpsText").textContent=text;
+    }
+    /* true = Entscheidung gefallen (offen oder sicher außerhalb). */
+    function bewerten(pos, letzteChance){
+      var dist=distanzMeter(pos, gps), genau=pos.accuracy||0;
+      var grenzfall=dist>gps.radius && dist-genau<=gps.radius; /* könnte trotzdem im Umkreis sein */
+      if(!letzteChance && (genau>Math.max(gps.radius,50) || grenzfall)) return false; /* noch zu ungenau */
+      if(dist<=gps.radius){ oeffnen(); return true; }
+      gpsStopp();
+      zeige("Ihr seid noch nicht an der Station.", "Entfernung: "+fmtMeter(dist)+". Die Station öffnet sich ab "+fmtMeter(gps.radius)+"."+
+        (genau>gps.radius || grenzfall ? " Das GPS ist gerade ungenau (etwa "+fmtMeter(genau)+"). Bitte ins Freie gehen, im Browser den genauen Standort erlauben und erneut prüfen." : ""));
+      return true;
+    }
+    function fehler(text){ gpsStopp(); zeige("Standort nicht verfügbar", text+" Hilft das nicht, bitte die Übungsleitung per Funk informieren."); }
+    function pruefen(){
+      gpsStopp();
+      zeige("Standort wird ermittelt …", "Bitte erlaubt dem Browser den Zugriff auf den Standort, falls er danach fragt.");
+      var test=testStandort(gps);
+      if(test){ bewerten(test, true); return; }
+      if(!navigator.geolocation){ fehler("Dieses Gerät kann keinen Standort bestimmen."); return; }
+      var letzte=null;
+      gpsWatch=navigator.geolocation.watchPosition(function(p){
+        letzte={ lat:p.coords.latitude, lng:p.coords.longitude, accuracy:p.coords.accuracy };
+        /* Wartezeit zählt ab der ersten Messung, nicht schon während der Browserfrage. */
+        if(!bewerten(letzte,false) && !gpsTimer) gpsTimer=setTimeout(function(){ bewerten(letzte,true); }, GPS_WARTEZEIT_MS);
+      }, function(err){
+        if(letzte && err.code!==1){ bewerten(letzte,true); return; }
+        fehler(err.code===1 ? "Der Zugriff auf den Standort ist nicht erlaubt. Bitte in den Browser-Einstellungen für diese Seite erlauben und erneut prüfen."
+                            : "Das GPS liefert gerade keinen Standort. Bitte ins Freie gehen, kurz warten und erneut prüfen.");
+      }, { enableHighAccuracy:true, timeout:GPS_WARTEZEIT_MS, maximumAge:0 });
+    }
+    document.getElementById("gpsBtn").addEventListener("click", pruefen);
+    if(nonEmpty(masterHash)) initMaster(masterHash, saltFromMeta(data.meta), oeffnen);
+    pruefen();
   }
 
   function processWrapper(w){
@@ -583,7 +682,9 @@
     var vehicle=(data.vehicles||[]).filter(function(v){return v.id===fhz;})[0];
     if(!station){showError("Station nicht gefunden","Für <code>s="+escapeHTML(String(s))+"</code> gibt es keine Station in den Übungsdaten.");return;}
     if(!vehicle){showError("Fahrzeug nicht gefunden","Für <code>fhz="+escapeHTML(String(fhz))+"</code> gibt es kein Fahrzeug in den Übungsdaten.");return;}
-    render(data, station, vehicle, fhz);
+    var gps=stationGps(station);
+    if(gps) renderStandort(data, station, vehicle, fhz, gps);
+    else render(data, station, vehicle, fhz);
   }
   /* --- Lagebild-Lightbox ----------------------------------------------------
      Öffnet das angetippte/angeklickte Lagebild als Vollbild. Tap auf Tablet/
@@ -619,14 +720,61 @@
     });
   }
 
+  /* --- Helle/dunkle Ansicht -------------------------------------------------
+     Die Wahl bleibt auf dem Gerät gespeichert, weil jeder QR-Code die Seite neu
+     öffnet. Der Schlüssel beginnt bewusst nicht mit „funkuebung_", damit er nicht
+     in die Planungssicherung gerät. */
+  var ANSICHT_KEY="station_ansicht_v1";
+  function setAnsicht(hell){
+    if(hell) document.documentElement.setAttribute("data-ansicht","hell");
+    else document.documentElement.removeAttribute("data-ansicht");
+    var b=document.getElementById("ansichtBtn"); if(b) b.textContent=hell?"Dunkle Ansicht":"Helle Ansicht";
+  }
+  function initAnsicht(){
+    var hell=false;
+    try{ hell=localStorage.getItem(ANSICHT_KEY)==="hell"; }catch(e){}
+    setAnsicht(hell);
+    var b=document.getElementById("ansichtBtn");
+    if(b) b.addEventListener("click", function(){
+      hell=!hell; setAnsicht(hell);
+      try{ localStorage.setItem(ANSICHT_KEY, hell?"hell":"dunkel"); }catch(e){}
+    });
+  }
+
+  /* --- Übungsdaten laden --------------------------------------------------- */
+  var LADE_TIMEOUT_MS=15000; /* bei schlechtem Empfang nicht endlos „Lade …" zeigen */
+  /* Nur bei Test und Vorschau im Planungstool: Daten und Standort kommen von der aufrufenden Seite. */
+  function vomPlanungstool(name, arg){
+    if(!nonEmpty(getParam("test"))||window.parent===window) return null;
+    try{ return typeof window.parent[name]==="function" ? window.parent[name](arg) : null; }catch(e){ return null; }
+  }
+  function testDaten(){ return vomPlanungstool("funkuebungTestDaten"); }
+  function testStandort(gps){ return vomPlanungstool("funkuebungTestStandort", gps); }
+  function showLoadError(){
+    showError("Übungsdaten konnten nicht geladen werden","Vielleicht ist hier gerade kein Empfang. Bitte kurz warten oder ein paar Meter weitergehen und es erneut versuchen. Klappt es weiterhin nicht, die Übungsleitung per Funk informieren.");
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className="btn"; btn.textContent="Erneut versuchen";
+    btn.addEventListener("click", ladeDaten);
+    document.querySelector("#content .error").appendChild(btn);
+  }
+  function ladeDaten(){
+    document.getElementById("content").innerHTML='<p class="muted">Lade Stationsdaten …</p>';
+    var test=testDaten();
+    if(test){ try{ run(processWrapper(test)); }catch(e){ showLoadError(); } return; }
+    var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ ctrl.abort(); }, LADE_TIMEOUT_MS):null;
+    fetch("data/uebung.json",{cache:"no-store",signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+      .then(function(w){ clearTimeout(timer); run(processWrapper(w)); })
+      .catch(function(){ clearTimeout(timer); showLoadError(); });
+  }
+
   function start(){
     var ft=document.getElementById("stFoot"); if(ft) ft.textContent="Stationsoberfläche · Version "+STATION_APP_INFO.version;
+    initAnsicht();
     initLightbox();
     if(typeof fetch==="undefined"){showError("Nicht unterstützt","Dieser Browser kann die Übungsdaten nicht laden.");return;}
-    fetch("data/uebung.json",{cache:"no-store"})
-      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
-      .then(function(w){ run(processWrapper(w)); })
-      .catch(function(){ showError("Übungsdaten konnten nicht geladen werden","Die Datei <code>data/uebung.json</code> fehlt, ist ungültig oder noch nicht generiert."); });
+    ladeDaten();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
