@@ -102,6 +102,27 @@ ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität: mitte
 - **Vorab klären:** Anzeige auch beim Empfänger und in `elw.html`? · Auswahl je
   Kanalzeile getrennt nach TMO/DMO oder ganze Zeile?
 
+### [ ] Planung: Erinnerung an die Sicherung (Planung exportieren)
+
+**Status:** offen · vorgemerkt am 2026-12-23 (aus dem Prüfbericht, Punkt 3, vom
+Nutzer ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität: mittel
+
+- **Ziel:** Das Planungstool erinnert an die Sicherung der Planung, wenn seit
+  dem letzten „Planung exportieren" Änderungen gemacht wurden. Die Erinnerung
+  führt mit einem Klick zum vorhandenen Export (Sicherungsdatei im
+  Download-Ordner).
+- **Randbedingungen / „Nicht ändern":**
+  - **Nur die Erinnerung.** Kein automatisches Schreiben in einen gewählten
+    Ordner (File System Access), keine zweite Kopie im Browser, kein Server.
+  - Vorhandenen Export „Planung exportieren" und das Format der Planungsdatei
+    unverändert weiterverwenden.
+  - Nicht blockierend, kein Dialog bei jeder Eingabe.
+  - Nur `index.html`; `data/uebung.json`, `station.html`, `elw.html` unberührt.
+- **Vorab klären:** Ort und Form der Erinnerung (Kopfzeile, Übersicht oder beim
+  Schließen der Seite) · Meldung bei fehlgeschlagenem Speichern im Browser mit
+  aufnehmen? (im Prüfbericht Teil von Punkt 3, vom Nutzer nicht ausdrücklich
+  gewählt)
+
 ### [ ] ELW-Koordination – Ausbauideen (Folgepunkte)
 
 **Status:** offen · Grundseite `elw.html` erledigt (siehe „Erledigt"), Ausbau später
