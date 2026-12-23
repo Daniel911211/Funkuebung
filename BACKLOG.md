@@ -166,9 +166,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: mittel
   (Rest = Vorgabewörter der Übungsleitung). Vorhandene Anzeige „Fehlen: X" im
   Bereich Lösungssatz bleibt.
 
-### [ ] elw.html: einklappbare Fahrzeuge, Stand und Uhrzeiten
+### [x] elw.html: einklappbare Fahrzeuge, Stand und Uhrzeiten
 
-**Status:** offen, Entwurf liegt dem Nutzer vor · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 8, vom Nutzer
+**Status:** erledigt mit elw v1.5.0 (2026-12-23), Entwurf vom Nutzer freigegeben · ursprünglich vorgemerkt am 2026-12-23 (Prüfbericht Punkt 8, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Fahrzeugkarten einklappbar, je Fahrzeug Stand „n von N erledigt",
@@ -226,7 +226,7 @@ ausgewählt) · gebündelt umsetzen · Priorität: hoch – vor den übrigen Pun
 
 ### [x] Handbuch (`MANUAL_CONTENT`) füllen
 
-**Status:** erledigt mit index v1.40.0 · nach dem Umbau von `elw.html` (Punkt 8) das Kapitel „Druck / Export" ergänzen (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 20, vom Nutzer
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 20, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: niedrig – ganz zum Schluss
 
 - **Ziel:** Die eingebaute Bedienungsanleitung des Planungstools schreiben

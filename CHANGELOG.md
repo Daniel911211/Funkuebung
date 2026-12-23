@@ -934,6 +934,14 @@ Versionsanzeige im Footer, Positionscode-Freischaltung des Lösungszeichens.
 > Lesende Schwesterseite zu station.html für ELW/Übungsleitung; lädt
 > data/uebung.json. Zeigt NIEMALS Lösungssatz/Lösungszeichen (nur Positionscodes).
 
+Stand 1.5.0 (Fahrzeuge einklappbar, Stand, Uhrzeiten): Jede Fahrzeugkarte lässt sich
+auf- und zuklappen (zugeklappt beim Öffnen; ein einzelnes Fahrzeug ist gleich aufgeklappt),
+dazu „Alle aufklappen"/„Alle einklappen". Der Kopf zeigt den Stand („3 von 8 erledigt")
+mit Balken und den laufenden Auftrag bzw. die nächste Station. „Auftrag erteilt" und
+„erledigt" halten die **Uhrzeit** fest. Statusspeicher unverändert lokal unter
+`funkuebung_elw_status_v1`, je Station jetzt `{ s, given, done }`; alte Einträge (nur
+Zahl) gelten weiter, ohne Uhrzeit. Weiterhin kein Lösungssatz/`char`.
+
 Stand 1.4.0 (Optik an das Planungstool angeglichen – Nutzer-Entscheid; sichtbare
 Änderung gewollt): Der `:root`-Block übernimmt die **Token-Werte des
 index-Styleguides** (CLAUDE.md) samt Flächen-Token-Namen, identisch zu

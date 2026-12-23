@@ -9,7 +9,7 @@
   ============================================================================
   FUNKÜBUNG – ELW-KOORDINATION (elw.html)
   ============================================================================
-  Version: 1.4.0 (eigene Versionierung, unabhängig von APP_INFO.version des
+  Version: 1.5.0 (eigene Versionierung, unabhängig von APP_INFO.version des
   Planungstools; zentral in ELW_APP_INFO.version, im Footer sichtbar).
   Versionsverlauf: siehe CHANGELOG.md.
   ============================================================================
@@ -68,7 +68,21 @@
   /* Fahrzeugkarten */
   .veh{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;}
   .veh:last-child{margin-bottom:0;}
-  .veh-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line-soft);}
+  .veh-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;}
+  .veh.is-open .veh-head{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line-soft);}
+  .veh-toggle{flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:12px;font:inherit;text-align:left;color:var(--text);background:none;border:none;padding:4px 0;cursor:pointer;border-radius:var(--radius-sm);}
+  .veh-toggle:focus-visible{outline:2px solid var(--red-strong);outline-offset:3px;}
+  .veh-arrow{flex:0 0 auto;width:10px;height:10px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(-45deg);transition:transform .14s;margin:0 4px;}
+  .veh.is-open .veh-arrow{transform:rotate(45deg);}
+  .veh-name{flex:1 1 auto;min-width:0;}
+  .veh-now{display:block;font-size:.88rem;color:var(--text-muted);line-height:1.35;}
+  .veh-stand{flex:0 0 auto;text-align:right;font-size:.88rem;color:var(--text-muted);white-space:nowrap;}
+  .veh-stand b{font-size:1.05rem;color:var(--text);}
+  .veh-bar{display:block;width:120px;height:6px;margin-top:4px;border-radius:999px;background:var(--line);overflow:hidden;}
+  .veh-bar span{display:block;height:100%;background:var(--ok);}
+  .veh:not(.is-open) .route,.veh:not(.is-open) .veh-reset{display:none;}
+  .veh-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+  .erow-times{display:block;font-size:.82rem;color:var(--text-muted);white-space:nowrap;}
   .veh-title{font-size:1.05rem;font-weight:700;color:var(--text);}
   .veh-sub{font-size:.92rem;color:var(--text-muted);}
   .veh-reset{margin-left:auto;}
@@ -125,6 +139,7 @@
   .foot{margin-top:22px;text-align:center;font-size:.74rem;color:var(--text-faint);}
 
   @media (max-width:560px){
+    .veh-bar{width:84px;}
     .erow-task{flex-basis:100%;}
     .erow-code{min-width:0;text-align:left;flex-basis:100%;}
     .erow-act{flex-basis:100%;justify-content:flex-start;}
@@ -148,10 +163,11 @@
 (function () {
   "use strict";
   /* Eigene Version der ELW-Koordination (unabhängig vom Planungstool). */
-  var ELW_APP_INFO = { name: "ELW-Koordination", version: "1.4.0" };
+  var ELW_APP_INFO = { name: "ELW-Koordination", version: "1.5.0" };
   var STATUS_KEY = "funkuebung_elw_status_v1";
 
   var EX = null;            /* geladene Übungsdaten */
+  var openVeh = {};         /* aufgeklappte Fahrzeuge (nur Sitzung): fhz -> true */
   var revealed = {};        /* aufgedeckte Positionscodes (nur Sitzung): "fhz/nr" -> true */
 
   /* ---- Hilfsfunktionen (wie station.html) ---- */
@@ -195,9 +211,21 @@
   function exKey(){ var m=(EX&&EX.meta)?EX.meta:{}; return (m.name||"")+"|"+(m.date||""); }
   function loadStatusAll(){ try{ return JSON.parse(localStorage.getItem(STATUS_KEY))||{}; }catch(e){ return {}; } }
   function saveStatusAll(o){ try{ localStorage.setItem(STATUS_KEY, JSON.stringify(o)); }catch(e){} }
-  function getRowState(fhz,nr){ var ex=loadStatusAll()[exKey()]||{}; return ex[fhz+"/"+nr]||0; }
-  function setRowState(fhz,nr,state){ var all=loadStatusAll(),k=exKey(),ex=all[k]||{}; if(state){ ex[fhz+"/"+nr]=state; } else { delete ex[fhz+"/"+nr]; } all[k]=ex; saveStatusAll(all); }
+  /* Eintrag je Station: { s: 0|1|2, given: ms, done: ms }. Bis v1.4.0 stand hier
+     nur die Zahl; solche Einträge gelten weiter, dann eben ohne Uhrzeit. */
+  function normEntry(x){ if(typeof x==="number") return { s:x }; return (x&&typeof x==="object"&&typeof x.s==="number")?x:{ s:0 }; }
+  function getRowEntry(fhz,nr){ var ex=loadStatusAll()[exKey()]||{}; return normEntry(ex[fhz+"/"+nr]); }
+  function setRowState(fhz,nr,state){
+    var all=loadStatusAll(),k=exKey(),ex=all[k]||{},key=fhz+"/"+nr;
+    if(state){
+      var en=normEntry(ex[key]);
+      en.s=state; en[state===2?"done":"given"]=Date.now();
+      ex[key]=en;
+    } else { delete ex[key]; }
+    all[k]=ex; saveStatusAll(all);
+  }
   function resetVehicle(fhz){ var all=loadStatusAll(),k=exKey(),ex=all[k]||{}; Object.keys(ex).forEach(function(key){ if(key.indexOf(fhz+"/")===0) delete ex[key]; }); all[k]=ex; saveStatusAll(all); }
+  function fmtTime(ms){ if(typeof ms!=="number") return ""; var d=new Date(ms); return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
 
   /* ---- Funkkanäle ---- */
   function channelsHtml(channels){
@@ -219,7 +247,7 @@
     var aufg=nonEmpty(st.title)?st.title:"–";
     var codeDirect=st.elwCodeDirect===true;
     var key=v.id+"/"+r.nr;
-    var state=getRowState(v.id, r.nr);
+    var entry=getRowEntry(v.id, r.nr), state=entry.s;
 
     /* Positionscode: bei „Code direkt" sofort sichtbar, sonst erst per Klick.
        Kein Wort-Gate mehr auf elw.html – die Wörter werden auf station.html geprüft. */
@@ -250,6 +278,11 @@
     else if(state===1) actCell='<span class="badge badge-prog">erteilt ✓</span><button type="button" class="btn-mini btn-done" data-act data-to="2" data-fhz="'+escapeAttr(v.id)+'" data-nr="'+escapeAttr(String(r.nr))+'">erledigt</button>';
     else actCell='<button type="button" class="btn-mini btn-give" data-act data-to="1" data-fhz="'+escapeAttr(v.id)+'" data-nr="'+escapeAttr(String(r.nr))+'">Auftrag erteilt</button>';
 
+    var times=[];
+    if(state>=1&&entry.given) times.push("erteilt "+fmtTime(entry.given));
+    if(state===2&&entry.done) times.push("erledigt "+fmtTime(entry.done));
+    if(times.length) actCell='<span class="erow-times">'+times.join(" · ")+'</span>'+actCell;
+
     return '<li class="erow'+(state===2?" is-done":"")+'">'+
              '<span class="lauf">'+escapeHTML(String(r.laufnr))+'</span>'+
              '<span class="erow-main"><span class="addr">'+escapeHTML(addr)+'</span>'+(riddleBtn?'<span class="erow-riddle">'+riddleBtn+'</span>':'')+'</span>'+
@@ -259,13 +292,27 @@
            '</li>';
   }
 
-  function vehicleRowsHtml(v){
+  function vehicleRows(v){
     var amap=(EX.assignments&&EX.assignments[v.id])?EX.assignments[v.id]:{};
-    var nrs=Object.keys(amap);
-    if(!nrs.length) return '<li class="muted erow-empty">Keine Stationszuordnungen für dieses Fahrzeug.</li>';
-    var rows=nrs.map(function(k){ var a=amap[k]||{}; return { nr:Number(k), laufnr:(typeof a.laufnr==="number"?a.laufnr:9999), code:a.code||"", riddleElw:a.riddleElw||"", relayElw:(a.relayElw&&typeof a.relayElw==="object")?a.relayElw:null }; });
+    var rows=Object.keys(amap).map(function(k){ var a=amap[k]||{}; return { nr:Number(k), laufnr:(typeof a.laufnr==="number"?a.laufnr:9999), code:a.code||"", riddleElw:a.riddleElw||"", relayElw:(a.relayElw&&typeof a.relayElw==="object")?a.relayElw:null }; });
     rows.sort(function(a,b){ return a.laufnr-b.laufnr; });
+    return rows;
+  }
+  function vehicleRowsHtml(v, rows){
+    if(!rows.length) return '<li class="muted erow-empty">Keine Stationszuordnungen für dieses Fahrzeug.</li>';
     return rows.map(function(r){ return erowHtml(v, r); }).join("");
+  }
+  /* Kurzzeile im Fahrzeugkopf: laufender Auftrag bzw. nächste Station. */
+  function vehicleNowText(v, rows){
+    function ort(r){ var st=stationByNr(r.nr)||{}; return r.laufnr+" · "+(nonEmpty(st.address)?st.address:"Einsatzort nicht hinterlegt"); }
+    var running=rows.filter(function(r){ return getRowEntry(v.id,r.nr).s===1; });
+    if(running.length){
+      var t=fmtTime(getRowEntry(v.id,running[0].nr).given);
+      return "Läuft: "+ort(running[0])+(t?" (erteilt "+t+")":"")+(running.length>1?" und "+(running.length-1)+" weitere":"");
+    }
+    var next=rows.filter(function(r){ return getRowEntry(v.id,r.nr).s===0; })[0];
+    if(next) return "Nächste: "+ort(next);
+    return rows.length?"Alle Stationen erledigt":"";
   }
 
   function renderVehicles(){
@@ -275,16 +322,35 @@
     var only=getParam("fhz");
     if(only) vehicles=vehicles.filter(function(v){return v.id===only;});
     if(!vehicles.length){ host.innerHTML='<p class="muted">'+(only?"Fahrzeug nicht in den Übungsdaten enthalten.":"Keine aktiven Fahrzeuge in den Übungsdaten.")+'</p>'; return; }
-    host.innerHTML=vehicles.map(function(v){
-      return '<div class="veh">'+
+    var tools=vehicles.length>1
+      ? '<div class="veh-tools"><button type="button" class="btn-mini" data-vall="1">Alle aufklappen</button><button type="button" class="btn-mini" data-vall="0">Alle einklappen</button></div>'
+      : '';
+    host.innerHTML=tools+vehicles.map(function(v){
+      var rows=vehicleRows(v);
+      var done=rows.filter(function(r){ return getRowEntry(v.id,r.nr).s===2; }).length;
+      var open=vehicles.length===1||openVeh[v.id]===true;
+      return '<div class="veh'+(open?" is-open":"")+'" data-veh="'+escapeAttr(v.id)+'">'+
                '<div class="veh-head">'+
-                 '<div class="veh-title">'+escapeHTML(v.type||v.id)+'</div>'+
-                 '<div class="veh-sub">'+escapeHTML(v.callsign||"")+'</div>'+
+                 '<button type="button" class="veh-toggle" data-vtoggle data-fhz="'+escapeAttr(v.id)+'" aria-expanded="'+(open?"true":"false")+'">'+
+                   '<span class="veh-arrow" aria-hidden="true"></span>'+
+                   '<span class="veh-name"><span class="veh-title">'+escapeHTML(v.type||v.id)+'</span> <span class="veh-sub">'+escapeHTML(v.callsign||"")+'</span>'+
+                     '<span class="veh-now">'+escapeHTML(vehicleNowText(v,rows))+'</span></span>'+
+                   '<span class="veh-stand"><b>'+done+'</b> von <b>'+rows.length+'</b> erledigt'+
+                     '<span class="veh-bar"><span style="width:'+(rows.length?Math.round(done/rows.length*100):0)+'%"></span></span></span>'+
+                 '</button>'+
                  '<button type="button" class="btn-mini veh-reset" data-vreset data-fhz="'+escapeAttr(v.id)+'">Status zurücksetzen</button>'+
                '</div>'+
-               '<ol class="route">'+vehicleRowsHtml(v)+'</ol>'+
+               '<ol class="route">'+vehicleRowsHtml(v, rows)+'</ol>'+
              '</div>';
     }).join("");
+  }
+
+  /* Auf-/Zuklappen nur per Klasse, ohne Neuaufbau – ein halb getipptes Funkwort
+     in einem Eingabefeld bleibt dadurch stehen. */
+  function setVehOpen(card, open){
+    openVeh[card.getAttribute("data-veh")]=open;
+    card.classList.toggle("is-open", open);
+    var b=card.querySelector("[data-vtoggle]"); if(b) b.setAttribute("aria-expanded", open?"true":"false");
   }
 
   function render(data){
@@ -301,7 +367,7 @@
       '<div class="elw-top"><div class="elw-title">ELW-Koordination</div>'+leaderLine+'</div>'+
       '<div class="card"><div class="label">Funkkanäle</div>'+channelsHtml(m.channels)+'</div>'+
       '<div class="card"><div class="label">Fahrzeuge &amp; Aufträge</div>'+
-        '<p class="elw-note">Der Positionscode ist das, was die Besatzung zur Freischaltung an der Station benötigt – ihn der Crew per Funk durchgeben. „Code anzeigen" blendet ihn ein (Stationen mit „Code direkt" zeigen ihn sofort). Hat eine Station ein ELW-Rätsel, dieses über „ELW-Rätsel anzeigen" öffnen, lösen und das <b>Rückwort des ELW</b> nach unten funken. Verlangt eine Station ein <b>hochgefunktes Funkwort</b>, dieses von der Besatzung erfragen und im Feld eingeben – dann wird der Code frei. Der Status (Auftrag erteilt / erledigt) wird nur auf diesem Gerät gespeichert.</p>'+
+        '<p class="elw-note">Der Positionscode ist das, was die Besatzung zur Freischaltung an der Station benötigt – ihn der Crew per Funk durchgeben. „Code anzeigen" blendet ihn ein (Stationen mit „Code direkt" zeigen ihn sofort). Hat eine Station ein ELW-Rätsel, dieses über „ELW-Rätsel anzeigen" öffnen, lösen und das <b>Rückwort des ELW</b> nach unten funken. Verlangt eine Station ein <b>hochgefunktes Funkwort</b>, dieses von der Besatzung erfragen und im Feld eingeben – dann wird der Code frei. Der Status (Auftrag erteilt / erledigt, jeweils mit Uhrzeit) wird nur auf diesem Gerät gespeichert.</p>'+
         '<div id="fhzList"></div>'+
       '</div>';
     renderVehicles();
@@ -335,9 +401,14 @@
   }
 
   function onContentClick(e){
-    var t=e.target.closest("[data-code-show],[data-riddle],[data-act],[data-vreset],[data-relay-check]");
+    var t=e.target.closest("[data-code-show],[data-riddle],[data-act],[data-vreset],[data-relay-check],[data-vtoggle],[data-vall]");
     if(!t) return;
     var fhz=t.getAttribute("data-fhz");
+    if(t.hasAttribute("data-vall")){
+      Array.prototype.forEach.call(document.querySelectorAll("#fhzList .veh"), function(c){ setVehOpen(c, t.getAttribute("data-vall")==="1"); });
+      return;
+    }
+    if(t.hasAttribute("data-vtoggle")){ var card=t.closest(".veh"); setVehOpen(card, !card.classList.contains("is-open")); return; }
     if(t.hasAttribute("data-relay-check")){
       var nr=t.getAttribute("data-nr"), key=fhz+"/"+nr;
       var box=t.closest(".elw-relay");
@@ -353,7 +424,7 @@
     if(t.hasAttribute("data-code-show")){ revealed[fhz+"/"+t.getAttribute("data-nr")]=true; renderVehicles(); return; }
     if(t.hasAttribute("data-riddle")){ openRiddle(fhz, t.getAttribute("data-nr")); return; }
     if(t.hasAttribute("data-act")){ setRowState(fhz, t.getAttribute("data-nr"), parseInt(t.getAttribute("data-to"),10)); renderVehicles(); return; }
-    if(t.hasAttribute("data-vreset")){ if(window.confirm("Status aller Stationen dieses Fahrzeugs zurücksetzen?")){ resetVehicle(fhz); renderVehicles(); } return; }
+    if(t.hasAttribute("data-vreset")){ if(window.confirm("Status und Uhrzeiten aller Stationen dieses Fahrzeugs zurücksetzen?")){ resetVehicle(fhz); renderVehicles(); } return; }
   }
 
   function start(){

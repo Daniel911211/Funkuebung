@@ -260,8 +260,11 @@ Token-Werte wie der `:root`-Block in `index.html`.
   Laufnummer · Einsatzort (Adresse, Hauptzeile) · **Aufgabe** (Stationstitel als
   eigene Spalte, ohne Stationsnummer/Beschreibung) · **Positionscode** · Status
   **Auftrag erteilt → erledigt**. Funkkanäle-Spaltenkopf „NR", „Kanal n".
-- Status nur **lokal** (localStorage `funkuebung_elw_status_v1`, je Übung über
-  name+datum getrennt), keine Online-Übertragung. **Kein Lösungssatz/`char`.**
+- **Einklappbar (ab v1.5.0):** Fahrzeugkarten beim Öffnen zugeklappt, Kopf mit Stand
+  „n von N erledigt" und laufendem Auftrag; Auf-/Zuklappen nur per Klasse `.is-open`
+  (kein Neuaufbau, damit Eingaben stehen bleiben).
+- Status mit Uhrzeiten nur **lokal** (localStorage `funkuebung_elw_status_v1`, je Übung
+  über name+datum getrennt, je Station `{ s, given, done }`), keine Online-Übertragung. **Kein Lösungssatz/`char`.**
 - **Code-Anzeige + ELW-Rätsel (ab v1.2.0):** `elw.html` prüft **kein** Freischalt-Wort
   mehr. Der Positionscode erscheint je Station entweder **direkt**
   (`stations[].elwCodeDirect===true` – nur noch in Alt-Exporten; seit index v1.37.0
