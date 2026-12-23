@@ -13,7 +13,7 @@
 
 <!--
   ============================================================================
-  FUNKÜBUNG – PLANUNGSTOOL  ·  Schritt 2.3 (APP_INFO 1.40.0)
+  FUNKÜBUNG – PLANUNGSTOOL  ·  Schritt 2.3 (APP_INFO 1.41.0)
   ============================================================================
   Statische GitHub-Pages-App (kein Build-Schritt), eine einzige sofort lauffähige
   HTML-Datei (kein Server, keine APIs). index.html = Planungstool, station.html =
@@ -430,6 +430,7 @@ body {
   margin-left: auto;
 }
 .save-hint.saved { color: var(--status-done); }
+.save-hint.bad { color: var(--status-bad); }
 
 /* --- Untertitel innerhalb des Formulars ----------------------------------*/
 .subsection-title {
@@ -1120,6 +1121,13 @@ body {
 .test-list li::before { content: "✓"; position: absolute; left: 0; color: var(--status-done); font-weight: 700; }
 .test-list li.bad::before { content: "✗"; color: var(--status-bad); }
 .test-list li.bad span { display: block; color: var(--text-muted); }
+.detail-head .btn { float: right; }
+.satz-dialog.vorschau-panel { max-width: 1100px; height: 92vh; max-height: none; }
+.vorschau-wahl { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px 20px 0; }
+.vorschau-wahl label { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--text-muted); }
+.vorschau-wahl select { max-width: 340px; background: var(--input-bg); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); font: inherit; font-size: .9rem; padding: 8px 10px; }
+.vorschau-panel .field-hint { margin: 10px 20px; }
+.vorschau-panel iframe { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; border-top: 1px solid var(--line); background: var(--bg); }
 .test-frame { position: fixed; left: -2000px; top: 0; width: 900px; height: 700px; border: 0; }
 .de-card { border-left: 3px solid var(--red); }
 .de-card-head { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
@@ -1900,12 +1908,8 @@ body {
         </div>
 
         <div class="form-actions">
-          <button class="btn btn-primary" id="btnSave">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-            Speichern
-          </button>
           <button class="btn btn-danger" id="btnReset">Felder leeren</button>
-          <span class="save-hint" id="saveHint">Automatische Speicherung aktiv</span>
+          <span class="save-hint" id="saveHint" role="status">Wird automatisch gespeichert</span>
         </div>
         <p class="required-note"><span class="req">*</span> Pflichtfelder müssen ausgefüllt sein, damit der Bereich als vollständig gilt.</p>
       </div>
@@ -2023,7 +2027,7 @@ body {
                 <select id="routeStationSelect"></select>
               </label>
               <label class="route-control-field">
-                <span>GPS-Radius (Meter)</span>
+                <span title="So nah muss die Besatzung am Marker sein, damit sich die Station öffnet">GPS-Radius (Meter)</span>
                 <input type="number" id="routeRadiusInput" class="route-radius-input" min="1" step="1" value="65">
               </label>
               <div class="route-control-actions">
@@ -2126,7 +2130,7 @@ body {
     <section class="section" id="sec-funkauftraege">
       <div class="section-head">
         <h2>Funkaufträge</h2>
-        <p>Funkwörter, die ein Fahrzeug einem anderen Fahrzeug oder dem ELW <b>per Funk</b> durchgibt. Der Empfänger gibt das Wort an seiner Station ein – das schaltet dort den <b>Positionscode</b> frei. So entsteht echter Funkverkehr (die Lösung kommt nur über Funk, nicht allein am Gerät).</p>
+        <p>Funkwörter, die ein Fahrzeug einem anderen Fahrzeug oder dem ELW per Funk durchgibt.</p>
       </div>
 
       <div class="panel">
@@ -2137,7 +2141,7 @@ body {
             <button type="button" class="btn btn-primary" id="funkAdd">+ Funkauftrag</button>
           </div>
         </div>
-        <p class="field-hint">Der <b>Sender</b> sieht das Wort an seiner Station und funkt es; der <b>Empfänger</b> gibt es an seiner Station ein → Code frei. Bei „Empfänger = ELW-Koordinationsseite" gibt die Übungsleitung das hochgefunkte Wort auf <code>elw.html</code> ein und der Code der <b>Sender</b>-Station wird frei (das ELW als <b>Fahrzeug</b> zu wählen heißt dagegen: seine Besatzung gibt das Wort an ihrer Station ein). Das Funkwort wird für den Empfänger nur <b>verschleiert (Hash)</b> exportiert.</p>
+        <p class="field-hint">Der Sender sieht das Wort an seiner Station und funkt es. Der Empfänger gibt es ein, dann wird der Code frei.</p>
         <div id="funkList"></div>
         <p class="field-hint" id="funkMsg" role="status" aria-live="polite"></p>
       </div>
@@ -2216,9 +2220,12 @@ body {
         <div class="de-actions">
           <button type="button" class="btn btn-primary" id="uebungTestBtn">Übung testen</button>
           <button type="button" class="btn btn-secondary" id="uebungExportBtn" disabled>Stationsdaten exportieren</button>
+          <button type="button" class="btn btn-secondary" id="vorschauBtn">Vorschau</button>
           <a class="btn btn-secondary" href="elw.html" target="_blank" rel="noopener" style="text-decoration:none">ELW-Koordination öffnen</a>
         </div>
         <p class="field-hint" id="uebungLock"></p>
+        <p class="field-hint warn" id="masterHint" hidden>Es ist kein Mastercode eingetragen. Klappt das GPS an einer Station nicht, kommt die Besatzung dort nicht weiter. Eintragen kannst du ihn in den Grunddaten.</p>
+        <p class="de-msg" id="liveMsg" role="status" aria-live="polite"></p>
         <p class="de-msg" id="uebungMsg" role="status" aria-live="polite"></p>
         <ul class="test-list" id="testList" hidden></ul>
       </div>
@@ -2340,6 +2347,25 @@ body {
 <!-- Funkaufträge: Routen-Overlay (read-only Einblendung der automatischen
      Fahrzeugrouten/Laufnummern beim Planen der Funkaufträge; nutzt die
      Satz-Overlay-Optik. KEIN eigener Bereich/Tab/Nav-Eintrag). -->
+<!-- Vorschau der Stationsseite: zeigt die echte station.html mit der aktuellen Planung -->
+<div class="satz-overlay" id="vorschauOverlay" hidden>
+  <div class="satz-backdrop" data-vorschau-close></div>
+  <div class="satz-dialog vorschau-panel" role="dialog" aria-modal="true" aria-labelledby="vorschauTitle">
+    <header class="satz-header">
+      <h2 id="vorschauTitle">Vorschau der Stationsseite</h2>
+      <button type="button" class="manual-close" id="vorschauClose" data-vorschau-close aria-label="Vorschau schließen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <div class="vorschau-wahl">
+      <label>Fahrzeug <select id="vorschauFhz"></select></label>
+      <label>Station <select id="vorschauStation"></select></label>
+    </div>
+    <p class="field-hint" id="vorschauHilfe"></p>
+    <iframe id="vorschauFrame" title="Stationsseite"></iframe>
+  </div>
+</div>
+
 <div class="satz-overlay" id="funkRouteOverlay" hidden>
   <div class="satz-backdrop" data-funkroute-close></div>
   <div class="satz-dialog" role="dialog" aria-modal="true" aria-labelledby="funkRouteTitle">
@@ -2416,7 +2442,7 @@ body {
      APP_INFO übernehmen (z. B. für Fußzeile, Druck/Export).               */
   var APP_INFO = {
     name: "Funkübung – Planungstool",
-    version: "1.40.0"
+    version: "1.41.0"
   };
 
   /* --- Zentrale Bereichsliste ------------------------------------------
@@ -2898,11 +2924,12 @@ body {
     return {
       role: p.role === "elw" ? "elw" : "fhz",
       vehId: p.vehId != null ? String(p.vehId) : "",
+      stationId: p.stationId != null ? String(p.stationId) : "",
       stationNr: (p.stationNr != null && p.stationNr !== "") ? String(p.stationNr) : ""
     };
   }
   function defaultFunkauftrag() {
-    return { id: newFunkId(), word: "", from: { role: "fhz", vehId: "", stationNr: "" }, to: { role: "fhz", vehId: "", stationNr: "" }, channel: "" };
+    return { id: newFunkId(), word: "", from: normalizeFunkParty(), to: normalizeFunkParty(), channel: "" };
   }
   function normalizeFunkauftrag(f) {
     f = f || {};
@@ -2934,16 +2961,34 @@ body {
     var hit = funkChannelChoices().filter(function (c) { return c.value === f.channel; })[0];
     return hit ? hit.text : null;
   }
+  /* Verwiesen wird über die feste Stations-id, damit ein Auftrag beim Verschieben
+     an seiner Station bleibt. stationNr ist nur die daraus abgeleitete aktuelle
+     Nummer ("" = Station gelöscht). Alte Daten kennen nur die Nummer und werden
+     hier umgestellt; initFunk speichert das einmalig. */
   function loadFunkauftraege() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(FUNK_STORAGE_KEY)); }
     catch (e) { raw = null; }
     if (!Array.isArray(raw)) return [];
-    return raw.map(normalizeFunkauftrag);
+    var stations = loadStations();
+    return raw.map(function (x) {
+      var f = normalizeFunkauftrag(x);
+      [f.from, f.to].forEach(function (p) {
+        if (!p.stationId && stations[parseInt(p.stationNr, 10) - 1]) p.stationId = stations[parseInt(p.stationNr, 10) - 1].id;
+        var i = indexOfId(stations, p.stationId);
+        p.stationNr = i >= 0 ? String(i + 1) : "";
+      });
+      return f;
+    });
   }
   function saveFunkauftraege(list) {
-    try { storePlan(FUNK_STORAGE_KEY, JSON.stringify(list)); return true; }
-    catch (e) { return false; }
+    function party(p) { return { role: p.role, vehId: p.vehId, stationId: p.stationId }; }
+    try {
+      storePlan(FUNK_STORAGE_KEY, JSON.stringify(list.map(function (f) {
+        return { id: f.id, word: f.word, from: party(f.from), to: party(f.to), channel: f.channel };
+      })));
+      return true;
+    } catch (e) { return false; }
   }
   /* Eine Auftragsseite (Von bzw. An bei Rolle Fahrzeug) ist gültig, wenn
      Fahrzeug + Station gewählt sind UND die Verweise noch existieren: Fahrzeug
@@ -3172,55 +3217,37 @@ body {
     });
   }
 
-  /* Eine AKTIVE Station gilt als vollständig, wenn:
-     1. die Aufgabe ausgefüllt ist,
-     2. alle vorhandenen Lagebilder eine ausgefüllte URL haben,
-     3. bei 2+ Lagebildern jedes Lagebild mindestens einem Fahrzeug
-        zugeordnet ist.
-     Sonderfälle: 0 Lagebilder → nur Aufgabe; 1 Lagebild → nur URL-Pflicht,
-     keine Fahrzeugpflicht (vehicleIds darf leer bleiben). */
-  function isStationComplete(station) {
-    /* Pflichtfeld ist die „Stationsüberschrift" (intern title). „Aufgabenbeschreibung" (task)
-       ist optional und geht nicht in die Vollständigkeit ein. */
-    if (!nonEmpty(station.title)) return false;
+  /* Was fehlt einer Station noch? Einzige Quelle für Vollständigkeit, Status und
+     Export. Rückgabe [{ kurz, text, ziel, index }]; ziel/index nennen das Feld.
+     Pflicht: Stationsüberschrift, Einsatzort, Kartenpunkt (GPS-Prüfung), je
+     Lagebild eine URL und bei 2+ Lagebildern ein Fahrzeug, je Aufgaben-Block
+     fertiger Inhalt; bei „ausgewählte Fahrzeuge" je Block ein aktives Fahrzeug und
+     je aktivem Fahrzeug ein Block. Die Aufgabenbeschreibung ist optional. */
+  function stationProblems(station) {
+    var out = [];
+    function add(kurz, text, ziel, index) { out.push({ kurz: kurz, text: text, ziel: ziel, index: index || 0 }); }
+    if (!nonEmpty(station.title)) add("Überschrift", "Stationsüberschrift fehlt", "titel");
+    if (!nonEmpty(deStationAddress(station))) add("Adresse", "Adresse fehlt", "adresse");
+    if (!stationLatLng(station)) add("Marker", "Marker auf der Karte fehlt", "karte");
 
-    /* Einsatzort/Adresse ist Pflicht (seit v1.38.0): eine Station ohne Adresse gilt
-       als unvollständig und blockiert den data/uebung.json-Export. */
-    if (!nonEmpty(deStationAddress(station))) return false;
-
-    var images = Array.isArray(station.images) ? station.images : [];
-
-    var allImageUrlsFilled = images.every(function (im) {
-      return nonEmpty(im.url);
+    station.images.forEach(function (im, i) {
+      if (!nonEmpty(im.url)) add("Bild " + (i + 1), "Lagebild " + (i + 1) + ": Bild fehlt", "bild", i);
+      else if (station.images.length >= 2 && !im.vehicleIds.length) add("Fahrzeug zu Bild " + (i + 1), "Lagebild " + (i + 1) + ": kein Fahrzeug zugeordnet", "bild", i);
     });
-    if (!allImageUrlsFilled) return false;
 
-    if (images.length >= 2) {
-      var allImagesAssigned = images.every(function (im) {
-        return Array.isArray(im.vehicleIds) && im.vehicleIds.length > 0;
-      });
-      if (!allImagesAssigned) return false;
-    }
-
-    /* Aufgaben-Blöcke: verteilen die Blöcke auf ausgewählte Fahrzeuge, braucht
-       jeder Block mindestens ein aktives Fahrzeug UND jedes aktive Fahrzeug
-       einen Block – sonst „in Bearbeitung". (Das frühere Pflichtfeld „ELW zeigt
-       Positionscode direkt" entfiel mit v1.37.0.) */
     var blocks = stationTaskBlocks(station);
-    /* Leeres oder halb gepflegtes Rätsel / leere Auswahlfrage (ab v1.40.0). */
-    if (blocks.some(function (b) { return taskBlockProblem(b) !== ""; })) return false;
-    if (blocks.length && blocks[0].scope === "selected") {
-      var activeVehicles = loadVehicles().filter(function (v) { return v.active; });
-      var activeIds = activeVehicles.map(function (v) { return v.id; });
-      var everyBlockManned = blocks.every(function (b) {
-        return b.vehicleIds.some(function (vid) { return activeIds.indexOf(vid) >= 0; });
-      });
-      if (!everyBlockManned) return false;
-      if (stationUncoveredVehicleTypes(station, activeVehicles).length > 0) return false;
-    }
-
-    return true;
+    var active = loadVehicles().filter(function (v) { return v.active; });
+    var selected = blocks.length > 0 && blocks[0].scope === "selected";
+    blocks.forEach(function (b, i) {
+      var name = "Aufgabe " + (i + 1), p = taskBlockProblem(b);
+      if (p) add((b.taskType === "mc" ? "Fragen" : "Rätsel") + (blocks.length > 1 ? " (" + name + ")" : ""), name + ": " + p, "aufgabe", i);
+      if (selected && !active.some(function (v) { return b.vehicleIds.indexOf(v.id) >= 0; })) add("Fahrzeug (" + name + ")", name + ": kein aktives Fahrzeug ausgewählt", "aufgabe", i);
+    });
+    var ohne = selected ? stationUncoveredVehicleTypes(station, active) : [];
+    if (ohne.length) add("Aufgabe für " + ohne.join(", "), "Ohne Aufgabe: " + ohne.join(", "), "aufgabe", 0);
+    return out;
   }
+  function isStationComplete(station) { return stationProblems(station).length === 0; }
 
   /* Eine Station gilt als „unberührt" (Standard/leer), wenn weder Aufgabe,
      Aufgabenbeschreibung, Hinweis noch Lagebilder erfasst sind. Reine Positions-
@@ -3264,6 +3291,8 @@ body {
       btn.classList.toggle("active", btn.dataset.target === id);
     });
     document.querySelector(".content").scrollTop = 0;
+    /* Stationsplanung: Fahrzeuge, Adressen und Kartenpunkte können sich geändert haben. */
+    if (id === "stationen") { renderStationList(); renderStationDetail(); }
     /* Routenplanung beim Öffnen neu aufbauen: nur aktive Fahrzeuge zeigen und
        ungültige (gelöschte) Station-IDs bereinigen – Daten können sich in
        Fahrzeugen/Stationen geändert haben. */
@@ -3390,6 +3419,7 @@ body {
        refreshFunkWarnings() ruft updateStatus() bewusst NICHT zurück. */
     refreshFunkWarnings();
     refreshOhneFunk();
+    updateStationSummary();
 
     updateHeaderMeta(data);
   }
@@ -3423,7 +3453,6 @@ body {
     saveData(loadData());
 
     var data = loadData();
-    var hint = document.getElementById("saveHint");
 
     /* 1) Feste Kernfelder (Übungstitel, Datum, Uhrzeit, Übungsleitung) */
     document.querySelectorAll("[data-key]").forEach(function (input) {
@@ -3432,9 +3461,8 @@ body {
       input.addEventListener("input", function () {
         var d = loadData();
         d[k] = input.value;
-        saveData(d);
+        showSaved(saveData(d));
         updateStatus();
-        flashHint(hint, "Gespeichert");
       });
     });
 
@@ -3444,36 +3472,33 @@ body {
     document.getElementById("btnAddChannel").addEventListener("click", function () {
       var d = loadData();
       d.radioChannels.push({ id: newId(), tmo: "", dmo: "" });
-      saveData(d);
+      showSaved(saveData(d));
       renderChannels();
       updateStatus();
-      flashHint(hint, "Funkkanal hinzugefügt");
       /* Fokus auf das TMO-Feld der neuen (letzten) Zeile */
       var rows = document.querySelectorAll("#channelList .channel-row");
       var last = rows[rows.length - 1];
       if (last) { var inp = last.querySelector('input[data-prop="tmo"]'); if (inp) inp.focus(); }
     });
 
-    /* Buttons */
-    document.getElementById("btnSave").addEventListener("click", function () {
-      var d = loadData(); /* Funkkanäle bleiben erhalten */
-      document.querySelectorAll("[data-key]").forEach(function (input) {
-        d[input.dataset.key] = input.value;
-      });
-      saveData(d);
-      updateStatus();
-      flashHint(hint, "Gespeichert");
-    });
-
     document.getElementById("btnReset").addEventListener("click", function () {
       if (!confirm("Alle Grunddaten inkl. Funkkanäle leeren?")) return;
       document.querySelectorAll("[data-key]").forEach(function (input) { input.value = ""; });
-      saveData({ name: "", date: "", time: "", leader: "", masterCode: "",
-                 radioChannels: [{ id: newId(), tmo: "", dmo: "" }] });
+      showSaved(saveData({ name: "", date: "", time: "", leader: "", masterCode: "",
+                 radioChannels: [{ id: newId(), tmo: "", dmo: "" }] }));
       renderChannels();
       updateStatus();
-      flashHint(hint, "Felder geleert");
     });
+  }
+
+  /* Zeigt nach jeder automatischen Speicherung der Grunddaten die Uhrzeit an. */
+  function showSaved(ok) {
+    var el = document.getElementById("saveHint");
+    el.classList.toggle("saved", ok);
+    el.classList.toggle("bad", !ok);
+    el.textContent = ok
+      ? "Gespeichert um " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"
+      : "Speichern nicht möglich. Bitte prüfen, ob der Browser das Speichern erlaubt.";
   }
 
   /* Zeichnet die Funkkanal-Matrix neu aus dem Speicher.
@@ -3525,9 +3550,8 @@ body {
     var entry = d.radioChannels.filter(function (x) { return x.id === id; })[0];
     if (!entry) return;
     entry[prop] = value;
-    saveData(d);
+    showSaved(saveData(d));
     updateStatus(); /* erste Zeile kann den Pflichtstatus ändern */
-    flashHint(document.getElementById("saveHint"), "Gespeichert");
   }
 
   function removeChannel(id) {
@@ -3538,10 +3562,9 @@ body {
     if (d.radioChannels.length === 0) {
       d.radioChannels = [{ id: newId(), tmo: "", dmo: "" }];
     }
-    saveData(d);
+    showSaved(saveData(d));
     renderChannels();
     updateStatus();
-    flashHint(document.getElementById("saveHint"), "Funkkanal entfernt");
   }
 
   /* --- Fahrzeuge: Tabelle rendern & bearbeiten -------------------------*/
@@ -3768,10 +3791,26 @@ body {
   }
 
   function deleteStation(id) {
-    if (!window.confirm("Diese Station wirklich löschen?")) return;
     var list = loadStations();
     var i = indexOfId(list, id);
     if (i < 0) return;
+    /* Betroffene Funkaufträge vor dem Löschen nennen; sie bleiben ohne Station stehen. */
+    var vehicles = loadVehicles();
+    function vehName(p) {
+      if (p.role === "elw") return "ELW-Koordinationsseite";
+      var v = vehicles[indexOfId(vehicles, p.vehId)];
+      return v ? v.type : "kein Fahrzeug gewählt";
+    }
+    var funk = loadFunkauftraege().filter(function (f) {
+      return f.from.stationId === id || (f.to.role === "fhz" && f.to.stationId === id);
+    });
+    var text = "Station " + (i + 1) + (nonEmpty(list[i].title) ? " „" + list[i].title + "“" : "") + " wirklich löschen?";
+    if (funk.length) {
+      text += "\n\nDiese Funkaufträge brauchen danach eine neue Station:\n" + funk.map(function (f) {
+        return "• " + (nonEmpty(f.word) ? "„" + f.word + "“" : "ohne Funkwort") + " (Sender " + vehName(f.from) + ", Empfänger " + vehName(f.to) + ")";
+      }).join("\n");
+    }
+    if (!window.confirm(text)) return;
     list.splice(i, 1);
     saveStations(list);
     if (selectedStationId === id) {
@@ -3810,7 +3849,8 @@ body {
     }
 
     wrap.innerHTML =
-      '<div class="detail-head">Station ' + (idx + 1) + ' bearbeiten</div>' +
+      '<div class="detail-head">Station ' + (idx + 1) + ' bearbeiten' +
+        '<button type="button" class="btn btn-secondary" id="detVorschau">Vorschau</button></div>' +
       '<details class="detail-group" open>' +
         '<summary>Aufgabe</summary>' +
         '<div class="detail-group-body">' +
@@ -3872,6 +3912,7 @@ body {
       updateStationSummary();
       updateStatus();
     });
+    document.getElementById("detVorschau").addEventListener("click", function () { openVorschau(s.id); });
     document.getElementById("detDesc").addEventListener("input", function () {
       setStationField(s.id, "description", this.value);
     });
@@ -4141,9 +4182,9 @@ body {
     updateStatus();
   }
 
-  /* Zusammenfassung: Stationen gesamt · Lagebilder gesamt · Stationen
-     vollständig (nach isStationComplete: Aufgabe + Lagebild-URLs + bei 2+
-     Lagebildern je Lagebild mindestens ein Fahrzeug). */
+  /* Zusammenfassung: Stationen vollständig (isStationComplete) · Lagebilder.
+     Wird auch von updateStatus nachgezogen, weil Adresse, Kartenpunkt und
+     Fahrzeuge in anderen Bereichen gepflegt werden. */
   function updateStationSummary() {
     var el = document.getElementById("stationSummary");
     if (!el) return;
@@ -4170,10 +4211,8 @@ body {
      KEIN eigener Routen-Storage, keine manuelle Routenpflege. Externe Quellen nur
      hier (OSM-Kacheln + Valhalla); kein eigener Server, alles im Browser.
 
-     → später (GPS-Prüfung): station.html prüft anhand von station.position.lat /
-       station.position.lng und dem globalen radiusMeters aus
-       funkuebung_routen_settings_v1, ob sich ein Gerät innerhalb des erlaubten
-       Radius der Station befindet. (Noch nicht aktiv – keine Geräte-Standortabfrage.)
+     GPS-Prüfung (ab v1.41.0): Kartenpunkt und Radius gehen je Station in den
+     Export (stations[].gps); station.html öffnet die Station erst im Umkreis.
      → später (QR-Code-Plan): erzeugt aus den automatisch berechneten Routen
        fahrzeugbezogene Links, z. B. station.html?station=station_3&fhz=hlf. Der
        Parameter fhz erlaubt es station.html, über getImagesForVehicle(station,
@@ -4792,6 +4831,7 @@ body {
         setStationPosition(s.id, "address", this.value);
         setStatusCell();
         renderRouteOverview();
+        renderVehicleRoutes();
         updateStatus();
       });
       body.appendChild(tr);
@@ -5028,14 +5068,18 @@ body {
     };
   }
 
-  /* Dashboard-Pill: open=kein gespeicherter Satz; done=IST=SOLL (mit Fahrzeugen
-     UND Stationen); sonst prog (auch IST>SOLL → „In Bearbeitung"). */
+  /* Testweise ab v1.41.0 (Wunsch des Nutzers, „schauen, wie es läuft"): Ein zu langer
+     Satz gilt als fertig, der Rest geht an die Übungsleitung. Zurücknehmen: false. */
+  var LANGER_SATZ_IST_FERTIG = true;
+
+  /* Dashboard-Pill: open=kein gespeicherter Satz; done=IST=SOLL oder länger (mit
+     Fahrzeugen UND Stationen); sonst prog. */
   function computeLoesungStatus() {
     var saved = loadLoesung().phrase;
     if (!nonEmpty(saved)) return "open";
     var plan = computeLoesungPlan(saved);
     if (plan.activeVehicleCount === 0 || plan.stationCount === 0) return "prog";
-    return (plan.status === "complete") ? "done" : "prog";
+    return (plan.status === "complete" || (plan.status === "extra" && LANGER_SATZ_IST_FERTIG)) ? "done" : "prog";
   }
 
   /* Voller Render beim Öffnen: Textarea aus gespeichertem Satz füllen. */
@@ -5094,6 +5138,11 @@ body {
       statusValue = "Fehlen: " + plan.missingChars;
       hintTitle = "Hinweis: Der Lösungssatz ist zu kurz.";
       hintText = "Es fehlen noch " + plan.missingChars + " Zeichen, damit alle Fahrzeug-/Stationsfelder belegt sind.";
+    } else if (plan.status === "extra" && LANGER_SATZ_IST_FERTIG) {
+      cls = "is-complete";
+      statusValue = plan.extraChars + " Zeichen für die Übungsleitung";
+      hintTitle = "Vollständig: Alle Fahrzeug-/Stationsfelder sind belegt.";
+      hintText = "Diesen Rest gibt die Übungsleitung vor: „" + plan.leaderChars.trim() + "“";
     } else if (plan.status === "extra") {
       cls = "is-extra";
       statusValue = "Zu viel: " + plan.extraChars;
@@ -5643,7 +5692,7 @@ body {
   function funkStationOptions(sel, stations) {
     return '<option value="">— Station —</option>' + stations.map(function (s, i) {
       var nr = String(i + 1);
-      return '<option value="' + nr + '"' + (sel === nr ? " selected" : "") + '>' + escapeHTML("Station " + nr + (nonEmpty(s.title) ? " – " + s.title : "")) + '</option>';
+      return '<option value="' + escapeAttr(s.id) + '"' + (sel === s.id ? " selected" : "") + '>' + escapeHTML("Station " + nr + (nonEmpty(s.title) ? " – " + s.title : "")) + '</option>';
     }).join("");
   }
   function funkVehicleOptions(sel, vehicles) {
@@ -5660,7 +5709,7 @@ body {
       : '<label class="funk-sub" title="Fahrzeug, das das Wort an seiner Station eingibt">Fahrzeug' +
           '<select data-fpart="to" data-ffield="vehId">' + funkVehicleOptions(f.to.vehId, vehicles) + '</select></label>' +
         '<label class="funk-sub" title="Station, an der das Wort eingegeben wird und den Positionscode freischaltet">Station' +
-          '<select data-fpart="to" data-ffield="stationNr">' + funkStationOptions(f.to.stationNr, stations) + '</select></label>';
+          '<select data-fpart="to" data-ffield="stationId">' + funkStationOptions(f.to.stationId, stations) + '</select></label>';
     var channelGone = funkChannelText(f) === null;
     var channelOpts = '<option value="">Kein Kanal vorgegeben</option>' +
       (channelGone ? '<option value="' + escapeAttr(f.channel) + '" selected>Kanal nicht mehr vorhanden</option>' : '') +
@@ -5680,7 +5729,7 @@ body {
             '<label class="funk-sub" title="Fahrzeug, das das Wort sieht und funkt">Fahrzeug' +
               '<select data-fpart="from" data-ffield="vehId">' + funkVehicleOptions(f.from.vehId, vehicles) + '</select></label>' +
             '<label class="funk-sub" title="Station, an der dem Fahrzeug das Wort angezeigt wird">Station' +
-              '<select data-fpart="from" data-ffield="stationNr">' + funkStationOptions(f.from.stationNr, stations) + '</select></label>' +
+              '<select data-fpart="from" data-ffield="stationId">' + funkStationOptions(f.from.stationId, stations) + '</select></label>' +
           '</div></div>' +
         '<div class="detail-field"><label title="Empfänger, der das Wort an seiner Station eingibt → Positionscode frei">Empfänger</label>' +
           '<div class="funk-party">' +
@@ -5722,6 +5771,8 @@ body {
         if (ov && !ov.hidden) closeFunkRouteOverlay();
       }
     });
+    /* Alte Aufträge (nur Stationsnummer) einmalig auf die feste Kennung umstellen. */
+    if (/"stationNr"/.test(localStorage.getItem(FUNK_STORAGE_KEY) || "")) saveFunkauftraege(loadFunkauftraege());
     renderFunkauftraege();
   }
   var funkRouteLastFocus = null;
@@ -6665,8 +6716,9 @@ body {
 
   /* (2) data/uebung.json für station.html – nur benötigte Felder, ohne phrase und
      (ab v1.40.0) ohne den Namen der Übungsleitung. Baut die Übungsdatei oder nennt
-     den Grund, warum es nicht geht: { error } bzw. { wrapper, plan, assignments }. */
-  function buildUebung(){
+     den Grund, warum es nicht geht: { error, details } bzw. { wrapper, inner, plan,
+     assignments }. Mit vorschau=true auch für eine noch unfertige Planung. */
+  function buildUebung(vorschau){
     var stations=loadStations(); var active=loadVehicles().filter(function(v){return v.active;});
     if(active.length===0){ return { error:"Keine aktiven Fahrzeuge – nichts zu exportieren." }; }
     if(stations.length===0){ return { error:"Keine Stationen – nichts zu exportieren." }; }
@@ -6674,26 +6726,14 @@ body {
     if(plan.status==="invalid-start"){ return { error:"Lösungssatz beginnt mit Leerzeichen/Satzzeichen – bitte korrigieren. Kein Export möglich." }; }
     /* Zu kurzer Satz: sonst blieben Stationen ohne Zeichen und Code. Zu lange Sätze
        sind erlaubt (Rest = Vorgabewörter der Übungsleitung). */
-    if(plan.missingChars>0) return { error:"Der Lösungssatz ist zu kurz: Es "+(plan.missingChars===1?"fehlt 1 Zeichen":"fehlen "+plan.missingChars+" Zeichen")+" (gebraucht werden "+plan.capacity+", vorhanden sind "+plan.currentChars+")." };
-    /* Hart blocken, wenn Stationen unvollständig sind (analog invalid-start). Vor
-       allem fehlende Einsatzorte/Adressen sollen den Export verhindern. */
-    var unvollStationen=[]; var ohneAdresse=[];
+    if(plan.missingChars>0 && !vorschau) return { error:"Der Lösungssatz ist zu kurz: Es "+(plan.missingChars===1?"fehlt 1 Zeichen":"fehlen "+plan.missingChars+" Zeichen")+" (gebraucht werden "+plan.capacity+", vorhanden sind "+plan.currentChars+")." };
+    /* Hart blocken, wenn Stationen unvollständig sind (analog invalid-start). */
+    var offen=[];
     stations.forEach(function(st,idx){
-      if(!isStationComplete(st)){
-        unvollStationen.push(idx+1);
-        if(!nonEmpty(deStationAddress(st))) ohneAdresse.push(idx+1);
-      }
+      var p=stationProblems(st);
+      if(p.length) offen.push("Station "+(idx+1)+": "+p.map(function(x){ return x.text; }).join(" · "));
     });
-    if(unvollStationen.length){
-      var uvMsg="Nicht alle Stationen sind vollständig. Unvollständig: Station "+unvollStationen.join(", ")+".";
-      if(ohneAdresse.length) uvMsg+=" Ohne Einsatzort/Adresse: Station "+ohneAdresse.join(", ")+".";
-      unvollStationen.forEach(function(nr){
-        stationTaskBlocks(stations[nr-1]).forEach(function(b,bi){
-          var pr=taskBlockProblem(b); if(pr) uvMsg+=" Station "+nr+", Aufgabe "+(bi+1)+": "+pr;
-        });
-      });
-      return { error:uvMsg };
-    }
+    if(offen.length && !vorschau) return { error:"Nicht alle Stationen sind vollständig.", details:offen };
     /* Freischalt-Rätsel je Station: in die Zellen der Fahrzeuge im Geltungsbereich
        mergen. Rätseltexte/Optionen als Klartext (zum Anzeigen nötig), Antwortwörter
        NUR als Hash (gesalzen mit name+date). Leere Seite → kein Gate. */
@@ -6785,6 +6825,7 @@ body {
         toCell.relayRecv.push(mitKanal({ from:fromLabel, hash:wordHash }));
       }
     });
+    var radius=loadRouteSettings().radiusMeters;
     var inner={
       app:"EA-Funkuebung-Planungstool", version:APP_INFO.version, generatedAt:new Date().toISOString(),
       meta:{ name:grund.name||"", date:grund.date||"", time:grund.time||"", channels:(Array.isArray(grund.radioChannels)?grund.radioChannels:[]).filter(function(c){return nonEmpty(c.tmo)||nonEmpty(c.dmo);}).map(function(c){return { tmo:c.tmo||"", dmo:c.dmo||"" };}) },
@@ -6798,6 +6839,9 @@ body {
         var b1=(Array.isArray(st.tasks)&&st.tasks[0])?st.tasks[0]:null;
         var allText=b1 && b1.scope==="all" && b1.taskType==="text";
         var so={ nr:idx+1, id:st.id, title:st.title||"", task:(allText ? (b1.task||"") : ""), address:deStationAddress(st), hideLagebild:st.hideLagebild===true, elwCodeDirect:st.elwCodeDirect===true, images:(Array.isArray(st.images)?st.images:[]).map(function(im){ return { url:im.url||"", title:im.title||"", vehicleIds:(Array.isArray(im.vehicleIds)?im.vehicleIds.slice():[]) }; }) };
+        /* Standortprüfung (ab v1.41.0): Kartenpunkt + eingestellter Radius in Metern. */
+        var punkt=stationLatLng(st);
+        if(punkt) so.gps={ lat:punkt.lat, lng:punkt.lng, radius:radius };
         if(b1 && b1.scope==="all" && b1.taskType==="mc"){
           var mcEx=buildMcExport(b1.mc);
           if(mcEx) so.mc=mcEx;
@@ -6809,7 +6853,7 @@ body {
     /* Mastercode der Übungsleitung (Override) – nur als Hash, nie im Klartext. */
     if(nonEmpty(grund.masterCode)) inner.meta.masterCode=hashWord(grund.masterCode, rsalt);
     var wrapper={ app:"EA-Funkuebung-Planungstool", format:"b64", payload:deB64Utf8(JSON.stringify(inner)) };
-    return { wrapper:wrapper, plan:plan, assignments:assignments };
+    return { wrapper:wrapper, inner:inner, plan:plan, assignments:assignments };
   }
 
   function exportUebungJson(){
@@ -6823,8 +6867,8 @@ body {
   /* --- „Übung testen" (ab v1.40.0) ---------------------------------------
      Spielt die Übung vor dem Export einmal komplett durch: Für jedes aktive
      Fahrzeug und jede Station wird die ECHTE station.html unsichtbar geöffnet,
-     bekommt die noch nicht veröffentlichte Übungsdatei hereingereicht
-     (window.funkuebungTestDaten) und wird bedient wie von einer Besatzung:
+     bekommt die noch nicht veröffentlichte Übungsdatei und einen Standort hereingereicht
+     (window.funkuebungTestDaten/-Standort) und wird bedient wie von einer Besatzung:
      Rätselantwort, Rückwort, Fragen, Funkwort, Positionscode. Die erwarteten
      Antworten kommen aus der Planung, nicht aus der Exportdatei. So gibt es keine
      zweite Freischaltlogik. Bestanden gilt nur für genau diesen Planungsstand und
@@ -6855,16 +6899,16 @@ body {
   function testErwartung(v, row, laufnr, funk){
     var nr=String(row.stationIndex+1), blk=taskBlockForVehicle(row.station, v.id);
     function seite(sd){
-      if(riddleSideProblem(sd,"")!=="") return null;
-      return { choice:sd.mode==="choice", answer:sd.mode==="choice" ? String(sd.options[sd.correct]).trim() : sd.answer };
+      var answer=sd.mode==="choice" ? sd.options[sd.correct] : sd.answer;
+      return nonEmpty(answer) ? { choice:sd.mode==="choice", answer:String(answer).trim() } : null;
     }
     function von(f){ return f.from.vehId===v.id && f.from.stationNr===nr; }
     return {
-      nr:nr, laufnr:laufnr, code:row.code,
+      nr:nr, laufnr:laufnr, code:row.code, punkt:stationLatLng(row.station),
       zeichen:row.char===" " ? LOESUNG_SPACE : row.char,
       fhz: blk&&blk.taskType==="riddle" ? seite(blk.riddle.fhz) : null,
       elw: blk&&blk.taskType==="riddle" ? seite(blk.riddle.elw) : null,
-      mc: blk&&blk.taskType==="mc" ? blk.mc.questions.map(function(q){ return String(q.options[q.correct]).trim(); }) : [],
+      mc: blk&&blk.taskType==="mc" ? blk.mc.questions.filter(function(q){ return nonEmpty(q.q) && nonEmpty(q.options[q.correct]); }).map(function(q){ return String(q.options[q.correct]).trim(); }) : [],
       empfaengt: funk.filter(function(f){ return f.to.role==="fhz" && f.to.vehId===v.id && f.to.stationNr===nr; }).map(function(f){ return f.word; }),
       sendet: funk.filter(von).map(function(f){ return f.word; }),
       anElw: funk.filter(function(f){ return von(f) && f.to.role==="elw"; }).map(function(f){ return f.word; })
@@ -6884,6 +6928,13 @@ body {
       return !!hit;
     }
     function gesperrt(){ return q("#codeCard").style.display==="none"; }
+
+    /* Standortprüfung: außerhalb gesperrt, innerhalb des Radius offen. */
+    if(!q("#gpsBtn")) return "die Standortprüfung fehlt.";
+    if(q(".code-card")) return "die Station ist auch außerhalb des GPS-Radius offen.";
+    testStandort=testPunkt(e.punkt, 0.9);
+    q("#gpsBtn").click();
+    if(!q("#codeInput")) return "die Station öffnet sich nicht, obwohl der Standort im GPS-Radius liegt.";
 
     if(text(".st-no")!==String(e.laufnr)) return "falsche Laufnummer („"+text(".st-no")+"“ statt „"+e.laufnr+"“).";
     var worte=Array.prototype.map.call(doc.querySelectorAll(".relay-word"), function(x){ return x.textContent; });
@@ -6912,6 +6963,11 @@ body {
     return "";
   }
 
+  /* Standort, den die Stationsseite im Test gemeldet bekommt: vom Kartenpunkt aus
+     nach Norden, Abstand als Vielfaches des eingestellten Radius. */
+  var testStandort=null;
+  function testPunkt(p, faktor){ return { lat:p.lat+faktor*loadRouteSettings().radiusMeters/111195, lng:p.lng }; }
+
   /* Lädt eine Station im unsichtbaren Rahmen und ruft done(doc) bzw. done(null, grund). */
   function testLaden(frame, url, done){
     var abgelaufen=false, start=Date.now(), vorher=testAbrufe;
@@ -6921,7 +6977,7 @@ body {
       var doc=null;
       try{ doc=frame.contentDocument; if(!doc && testAbrufe===vorher && location.protocol==="file:") throw new Error("file"); }
       catch(e){ abgelaufen=true; done(null, "Der Test läuft nur, wenn das Planungstool über seine Internetadresse geöffnet ist."); return; }
-      if(doc && testAbrufe>vorher && (doc.getElementById("codeInput")||doc.querySelector(".error"))){ abgelaufen=true; done(doc); return; }
+      if(doc && testAbrufe>vorher && (doc.getElementById("gpsBtn")||doc.getElementById("codeInput")||doc.querySelector(".error"))){ abgelaufen=true; done(doc); return; }
       if(Date.now()-start>TEST_LADEZEIT_MS){ abgelaufen=true; done(null, "Die Stationsseite konnte nicht geladen werden. Bitte die Internetverbindung prüfen und erneut testen."); return; }
       setTimeout(warten, 20);
     })();
@@ -6934,15 +6990,15 @@ body {
     var print=planFingerprint(true), ub=buildUebung();
     var active=loadVehicles().filter(function(v){ return v.active; }), funk=loadFunkauftraege();
     var probleme=[];
-    if(ub.error) probleme.push(ub.error);
+    if(ub.error) probleme.push({ ok:false, title:ub.error, details:ub.details });
     var ids=active.map(function(v){ return v.id; }), anzahl=loadStations().length;
     funk.forEach(function(f, i){
-      if(!funkAuftragComplete(f, ids, anzahl)) probleme.push("Funkauftrag "+(i+1)+(nonEmpty(f.word)?" („"+f.word+"“)":"")+" ist unvollständig. Bitte im Bereich Funkaufträge ergänzen oder löschen.");
+      if(!funkAuftragComplete(f, ids, anzahl)) probleme.push({ ok:false, title:"Funkauftrag "+(i+1)+(nonEmpty(f.word)?" („"+f.word+"“)":"")+" ist unvollständig. Bitte im Bereich Funkaufträge ergänzen oder löschen." });
     });
     if(probleme.length){
       refreshExportLock();
       deMsg("uebungMsg","Test nicht bestanden.","bad");
-      showTestList(probleme.map(function(p){ return { ok:false, title:p }; }));
+      showTestList(probleme);
       return;
     }
 
@@ -6957,10 +7013,11 @@ body {
     frame.className="test-frame"; frame.setAttribute("aria-hidden","true"); frame.tabIndex=-1;
     document.body.appendChild(frame);
     window.funkuebungTestDaten=function(){ testAbrufe++; return ub.wrapper; };
+    window.funkuebungTestStandort=function(){ return testStandort; };
     testRunning=true; btn.disabled=true; refreshExportLock();
 
     function ende(abbruch){
-      delete window.funkuebungTestDaten;
+      delete window.funkuebungTestDaten; delete window.funkuebungTestStandort;
       document.body.removeChild(frame);
       testRunning=false; btn.disabled=false; btn.focus();
       var fehler=0;
@@ -6980,6 +7037,7 @@ body {
       if(i>=schritte.length){ ende(""); return; }
       var s=schritte[i];
       deMsg("uebungMsg","Test läuft: "+s.v.type+", Station "+s.e.nr+" ("+(i+1)+" von "+schritte.length+") …","");
+      testStandort=testPunkt(s.e.punkt, 1.2);
       testLaden(frame, "station.html?s="+encodeURIComponent(s.e.nr)+"&fhz="+encodeURIComponent(s.v.id)+"&test="+stempel, function(doc, grund2){
         if(!doc){ ende(grund2); return; }
         var f;
@@ -6989,6 +7047,84 @@ body {
       });
     })(0);
   }
+
+  /* --- Vorschau der Stationsseite (ab v1.41.0) ---------------------------
+     Zeigt die echte station.html mit dem aktuellen Planungsstand, auch wenn noch
+     etwas fehlt. Daten und Standort werden wie beim Test hereingereicht; der
+     Standort liegt immer auf dem Kartenpunkt, damit sich die Station öffnet. */
+  var vorschauLastFocus=null;
+  function openVorschau(stationId){
+    if(testRunning) return;
+    var stations=loadStations(), active=loadVehicles().filter(function(v){ return v.active; });
+    var fhz=document.getElementById("vorschauFhz"), sta=document.getElementById("vorschauStation"), vorher=fhz.value;
+    fhz.innerHTML=active.map(function(v){ return '<option value="'+escapeAttr(v.id)+'">'+escapeHTML(v.type)+'</option>'; }).join("");
+    if(indexOfId(active, vorher)>=0) fhz.value=vorher;
+    sta.innerHTML=stations.map(function(s, i){ return '<option value="'+escapeAttr(s.id)+'">'+escapeHTML(loesStationLabel(s, i))+'</option>'; }).join("");
+    if(stationId) sta.value=stationId;
+    vorschauLastFocus=document.activeElement;
+    document.getElementById("vorschauOverlay").hidden=false;
+    document.body.style.overflow="hidden";
+    document.getElementById("vorschauClose").focus();
+    zeigeVorschau();
+  }
+  function zeigeVorschau(){
+    var frame=document.getElementById("vorschauFrame"), hilfe=document.getElementById("vorschauHilfe");
+    var fhz=document.getElementById("vorschauFhz").value, staId=document.getElementById("vorschauStation").value;
+    var ub=buildUebung(true);
+    frame.hidden=!!ub.error;
+    if(ub.error){ hilfe.textContent=ub.error.replace(/ Kein Export möglich\.$|nichts zu exportieren\.$/, function(m){ return m.charAt(0)==="n" ? "keine Vorschau möglich." : ""; }); return; }
+    window.funkuebungTestDaten=function(){ return ub.wrapper; };
+    window.funkuebungTestStandort=function(gps){ return gps; };
+    /* Lösungen zum Durchklicken – stehen nur hier im Planungstool. */
+    var ids=loadVehicles().filter(function(v){ return v.active; }).map(function(v){ return v.id; }), anzahl=loadStations().length;
+    var funk=loadFunkauftraege().filter(function(f){ return funkAuftragComplete(f, ids, anzahl); });
+    var plan=ub.plan.vehicleAssignments.filter(function(a){ return a.vehicle.id===fhz; })[0], e=null;
+    plan.rows.forEach(function(row, j){ if(row.station.id===staId) e=testErwartung(plan.vehicle, row, j+1, funk); });
+    var teile=[];
+    if(e.fhz) teile.push("Antwort der Besatzung „"+e.fhz.answer+"“");
+    if(e.elw) teile.push("Rückwort des ELW „"+e.elw.answer+"“");
+    if(e.mc.length) teile.push("richtige Antworten "+e.mc.map(function(m){ return "„"+m+"“"; }).join(", "));
+    if(e.empfaengt.length) teile.push("Funkwort "+e.empfaengt.map(function(w){ return "„"+w+"“"; }).join(", "));
+    if(e.code) teile.push("Positionscode "+e.code);
+    hilfe.textContent=(teile.length ? "Zum Durchklicken: "+teile.join(" · ")+". " : "")+"Die Standortprüfung ist hier übersprungen.";
+    frame.src="station.html?s="+encodeURIComponent(e.nr)+"&fhz="+encodeURIComponent(fhz)+"&test="+Date.now();
+  }
+  function closeVorschau(){
+    var ov=document.getElementById("vorschauOverlay"); if(ov.hidden) return;
+    ov.hidden=true; document.body.style.overflow="";
+    document.getElementById("vorschauFrame").src="about:blank";
+    delete window.funkuebungTestDaten; delete window.funkuebungTestStandort;
+    if(vorschauLastFocus) vorschauLastFocus.focus();
+  }
+  function initVorschau(){
+    document.getElementById("vorschauBtn").addEventListener("click", function(){ openVorschau(""); });
+    ["vorschauFhz","vorschauStation"].forEach(function(id){ document.getElementById(id).addEventListener("change", zeigeVorschau); });
+    document.querySelectorAll("[data-vorschau-close]").forEach(function(el){ el.addEventListener("click", closeVorschau); });
+    document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeVorschau(); });
+  }
+
+  /* --- Live-Stand (ab v1.41.0) -------------------------------------------
+     Vergleicht die veröffentlichte data/uebung.json inhaltlich mit dem, was die
+     aktuelle Planung ergeben würde. Liest nur, lädt nichts hoch. */
+  function liveKanon(x){
+    if(Array.isArray(x)) return "["+x.map(liveKanon).join(",")+"]";
+    if(x && typeof x==="object") return "{"+Object.keys(x).sort().map(function(k){ return JSON.stringify(k)+":"+liveKanon(x[k]); }).join(",")+"}";
+    return JSON.stringify(x);
+  }
+  function refreshLiveStand(){
+    deMsg("liveMsg","Live-Stand wird geprüft …","");
+    fetch("data/uebung.json",{cache:"no-store"})
+      .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+      .then(function(w){
+        var live=JSON.parse(decodeURIComponent(escape(atob(w.payload)))), ub=buildUebung(true);
+        var teile=ub.error ? [] : [["Grunddaten","meta"],["Fahrzeuge","vehicles"],["Stationen","stations"],["Zeichen, Rätsel oder Funkaufträge","assignments"]]
+          .filter(function(t){ return liveKanon(live[t[1]])!==liveKanon(ub.inner[t[1]]); }).map(function(t){ return t[0]; });
+        if(!ub.error && !teile.length) deMsg("liveMsg","Die Live-Übung entspricht deiner Planung.","ok");
+        else deMsg("liveMsg","Deine Planung weicht von der Live-Übung ab."+(teile.length ? " Unterschiede bei: "+teile.join(", ")+"." : ""),"warn");
+      })
+      .catch(function(){ deMsg("liveMsg","Live-Stand nicht abrufbar.",""); });
+  }
+
   /* (3) QR-Druckkarten je Fahrzeug (Routenreihenfolge, A4) */
   function populatePrintVehicleSel(){
     var sel=document.getElementById("printVehicleSel"); if(!sel) return; var prev=sel.value;
@@ -7082,7 +7218,7 @@ body {
     window.print();
   }
 
-  function renderDruck(){ populatePrintVehicleSel(); var c=document.getElementById("planImportConfirm"); if(c) c.hidden=true; var rc=document.getElementById("planResetConfirm"); if(rc) rc.hidden=true; dePendingImport=null; deMsg("planMsg",""); if(!testRunning){ deMsg("uebungMsg",""); showTestList([]); } refreshExportLock(); deMsg("printMsg",""); }
+  function renderDruck(){ populatePrintVehicleSel(); var c=document.getElementById("planImportConfirm"); if(c) c.hidden=true; var rc=document.getElementById("planResetConfirm"); if(rc) rc.hidden=true; dePendingImport=null; deMsg("planMsg",""); if(!testRunning){ deMsg("uebungMsg",""); showTestList([]); } refreshExportLock(); deMsg("printMsg",""); document.getElementById("masterHint").hidden=nonEmpty(loadData().masterCode); refreshLiveStand(); }
   function initDruck(){
     var ex=document.getElementById("planExportBtn"); if(ex) ex.addEventListener("click", exportFullPlanning);
     var imp=document.getElementById("planImportBtn"); var impFile=document.getElementById("planImportFile");
@@ -7139,8 +7275,9 @@ body {
       '<p>Hier stehen die Eckdaten der Übung. Felder mit * sind Pflicht.</p>' +
       '<ul><li><b>Übungstitel, Datum und Uhrzeit</b> erscheinen oben auf der Stationsseite und auf den QR-Karten.</li>' +
       '<li><b>Übungsleitung</b> bleibt nur in deiner Planung. Der Name wird nicht mit den Stationsdaten exportiert.</li>' +
-      '<li><b>Mastercode der Übungsleitung</b> (optional): Damit schaltet die Übungsleitung an einer Station das Lösungszeichen direkt frei, falls etwas hakt. Auf der Stationsseite liegt das Feld hinter dem kleinen Link „Übungsleitung“.</li>' +
+      '<li><b>Mastercode der Übungsleitung</b> (optional): Er hilft, falls etwas hakt. Vor der Standortprüfung öffnet er die Station, danach schaltet er das Lösungszeichen direkt frei. Auf der Stationsseite liegt das Feld hinter dem kleinen Link „Übungsleitung“.</li>' +
       '<li><b>Funkkanäle</b>: Die erste Zeile mit TMO- und DMO-Rufgruppe ist Pflicht. Weitere Zeilen sind freiwillig, müssen dann aber ganz ausgefüllt sein. Nur diese Kanäle stehen später bei den Funkaufträgen zur Auswahl.</li></ul>' +
+      '<p>Einen Speichern-Knopf gibt es nicht. Nach jeder Eingabe steht unten „Gespeichert um …“ mit der Uhrzeit.</p>' +
       '<h4>Gut zu wissen</h4>' +
       '<p>Übungstitel und Datum bestimmen mit, wie die Lösungszeichen gemischt werden. Änderst du sie nach dem Export, musst du die Stationsdaten neu testen und exportieren.</p>',
     fahrzeuge:
@@ -7162,7 +7299,11 @@ body {
       '<h4>Lagebilder</h4>' +
       '<p>Bilder kommen aus der „Bildersammlung“ oder über eine Bild-URL. Bei einem Bild sehen es alle Fahrzeuge. Ab zwei Bildern musst du jedem Bild mindestens ein Fahrzeug zuordnen. Mit „Lagebild auf Stationsseite ausblenden“ verschwindet die Karte ganz.</p>' +
       '<h4>Wann ist eine Station vollständig?</h4>' +
-      '<p>Sie braucht Stationsüberschrift und Einsatzort (aus der Routenplanung), und Rätsel oder Fragen müssen fertig ausgefüllt sein. Was fehlt, steht in Gelb direkt an der Aufgabe. Solange eine Station unvollständig ist, gibt es keinen Export.</p>',
+      '<p>Sie braucht eine Stationsüberschrift, aus der Routenplanung Adresse und Marker, und Rätsel oder Fragen müssen fertig ausgefüllt sein. Fehlt bei einem Rätsel oder einer Frage etwas, steht es in Gelb direkt an der Aufgabe. Solange eine Station unvollständig ist, gibt es keinen Export.</p>' +
+      '<h4>Vorschau</h4>' +
+      '<p>Der Knopf „Vorschau“ zeigt die Station so, wie die Besatzung sie sieht. Oben wählst du Fahrzeug und Station. Die Antworten zum Durchklicken stehen darüber. Das geht auch, wenn noch etwas fehlt.</p>' +
+      '<h4>Station löschen oder verschieben</h4>' +
+      '<p>Funkaufträge bleiben beim Verschieben an ihrer Station. Vor dem Löschen nennt das Tool die Funkaufträge, die danach eine neue Station brauchen.</p>',
     routen:
       '<p>Hier bekommt jede Station ihren Einsatzort. Die Reihenfolge der Fahrzeuge berechnet das Tool selbst.</p>' +
       '<ol><li>Unter „Marker setzen für“ die Station auswählen.</li>' +
@@ -7171,16 +7312,19 @@ body {
       '<li>In der Tabelle „Stationspositionen“ die Adresse eintragen. Sie steht groß auf der Stationsseite.</li></ol>' +
       '<h4>Ort der Suche</h4>' +
       '<p>Die Adresssuche sucht in <b>Neuhof</b>. Liegt eine Station außerhalb, stell die Auswahl über dem Suchfeld auf <b>„Anderer Ort“</b> und tippe den Ort ein.</p>' +
+      '<h4>Standortprüfung per GPS</h4>' +
+      '<p>Die Station öffnet sich auf dem Tablet erst, wenn die Besatzung nah genug am Marker ist. Wie nah, legst du mit dem <b>GPS-Radius</b> fest, er gilt für alle Stationen. Beispiel: Der Marker steht auf dem Sportplatz, der Radius ist 65 Meter. Scannt die Besatzung den QR-Code schon am Feuerwehrhaus, steht dort „Ihr seid noch nicht an der Station“.</p>' +
+      '<p>GPS ist oft 10 bis 20 Meter ungenau, zwischen Häusern auch mehr. Wähle den Radius nicht zu klein und setz den Marker dorthin, wo das Fahrzeug wirklich steht. Jede Station braucht einen Marker, sonst gibt es keinen Export. Klappt das GPS nicht, öffnet der Mastercode die Station.</p>' +
       '<h4>Fahrzeugrouten</h4>' +
       '<p>Alle aktiven Fahrzeuge fahren alle Stationen an, jedes startet an einer anderen. Die <b>Laufnummer</b> ist die Position in der Route eines Fahrzeugs und steht auf der QR-Karte. Die <b>echte Stationsnummer</b> ist die Nummer aus der Stationsplanung. Beide sind meist verschieden.</p>' +
       '<h4>Gut zu wissen</h4>' +
-      '<p>Strecke und Fahrzeit sind Schätzungen aus dem Internet. Der GPS-Radius ist nur ein Kreis auf der Karte, geprüft wird der Standort nicht.</p>',
+      '<p>Strecke und Fahrzeit sind Schätzungen aus dem Internet. </p>',
     loesung:
       '<p>Hier trägst du den Satz ein, den die Fahrzeuge gemeinsam zusammensetzen. Jedes Fahrzeug bekommt an jeder Station genau ein Zeichen, auch Leer- und Satzzeichen zählen.</p>' +
       '<h4>Die richtige Länge</h4>' +
       '<p>„Soll“ ist die Zahl der aktiven Fahrzeuge mal die Zahl der Stationen. Bei 5 Fahrzeugen und 8 Stationen sind das 40 Zeichen.</p>' +
       '<ul><li><b>Zu kurz</b>: Das Tool nennt die fehlenden Zeichen. Ein Export ist dann nicht möglich.</li>' +
-      '<li><b>Zu lang</b>: erlaubt. Den Rest gibt die Übungsleitung vor, siehe „Vorgabewörter für die Übungsleitung“. Der Bereich bleibt dann „In Bearbeitung“, der Export geht trotzdem.</li>' +
+      '<li><b>Zu lang</b>: erlaubt. Den Rest gibt die Übungsleitung vor, siehe „Vorgabewörter für die Übungsleitung“. Dort steht dann zum Beispiel „8 Zeichen für die Übungsleitung“.</li>' +
       '<li>Der Satz muss mit einem Buchstaben oder einer Zahl beginnen.</li></ul>' +
       '<h4>Positionscode</h4>' +
       '<p>Der Code nennt die Stelle im Satz: <b>W2P3</b> ist das dritte Zeichen im zweiten Wort. Innerhalb eines Fahrzeugs sind die Zeichen gemischt, damit niemand den nächsten Code erraten kann. Solange Übungstitel, Datum und Stationszahl gleich bleiben, bleibt auch die Mischung gleich.</p>' +
@@ -7192,7 +7336,7 @@ body {
       '<ol><li>„+ Funkauftrag“ anklicken und das <b>Funkwort</b> * eintragen.</li>' +
       '<li>Beim Sender Fahrzeug und Station wählen.</li>' +
       '<li>Beim Empfänger Fahrzeug und Station wählen oder „ELW-Koordinationsseite“ ankreuzen.</li></ol>' +
-      '<p>Mit angekreuzter „ELW-Koordinationsseite“ gibt das ELW das Wort dort ein und sieht erst danach den Positionscode für die Station des Senders. Je Station geht nur ein Funkwort an die ELW-Koordinationsseite.</p>' +
+      '<p>Mit angekreuzter „ELW-Koordinationsseite“ gibt das ELW das Wort dort ein und sieht erst danach den Positionscode für die Station des Senders. Je Station geht nur ein Funkwort an die ELW-Koordinationsseite. Wählst du das ELW dagegen als Fahrzeug, gibt seine Besatzung das Wort an ihrer Station ein.</p>' +
       '<h4>Funkkanal vorgeben</h4>' +
       '<p>Unter „Funkkanal (optional)“ wählst du einen Kanal aus den Grunddaten. Er steht dann bei Sender und Empfänger auf der Stationsseite. Ob der Kanal eingehalten wird, prüft das Tool nicht. Löschst du den Kanal später in den Grunddaten, musst du im Funkauftrag neu wählen.</p>' +
       '<h4>Timing</h4>' +
@@ -7209,9 +7353,11 @@ body {
       '<ul><li><b>Planung exportieren</b>: lädt die Sicherungsdatei mit allen Eingaben herunter. Das geht immer.</li>' +
       '<li><b>Planung importieren</b>: lädt eine Sicherung und überschreibt den Stand auf diesem Gerät.</li>' +
       '<li><b>Planung zurücksetzen</b>: löscht alle Planungsdaten auf diesem Gerät. Vorher sichern.</li></ul>' +
+      '<h4>Live-Stand</h4>' +
+      '<p>Unter „Stationsdaten“ steht, ob die veröffentlichte Übung zu deiner Planung passt. Grün: Beides ist gleich. Gelb: Du hast etwas geändert oder eine ältere Sicherung geladen. Das Tool vergleicht nur, es lädt nichts hoch.</p>' +
       '<h4>Übung testen</h4>' +
-      '<p>„Übung testen“ spielt die Übung für jedes Fahrzeug an jeder Station durch: Rätsel, Fragen, Funkwörter und Positionscode. Grün heißt, alle Stationen lassen sich lösen. Bei Rot steht darunter, an welcher Station es hakt.</p>' +
-      '<p>Der Test braucht Internet und läuft nur, wenn das Planungstool über seine Internetadresse geöffnet ist. Ob ein Rätsel gut verständlich ist, kann er nicht beurteilen.</p>' +
+      '<p>„Übung testen“ spielt die Übung für jedes Fahrzeug an jeder Station durch: Standortprüfung, Rätsel, Fragen, Funkwörter und Positionscode. Grün heißt, alle Stationen lassen sich lösen. Bei Rot steht darunter, an welcher Station es hakt.</p>' +
+      '<p>Der Test braucht Internet und läuft nur, wenn das Planungstool über seine Internetadresse geöffnet ist. Ob ein Rätsel gut verständlich ist oder das GPS vor Ort gut empfängt, kann er nicht beurteilen.</p>' +
       '<h4>Stationsdaten exportieren</h4>' +
       '<p>Der Knopf ist gesperrt, bis der Test bestanden ist. Änderst du danach etwas an der Planung oder lädst die Seite neu, musst du noch einmal testen. Die Datei <b>uebung.json</b> gilt erst für die Stationen, wenn sie veröffentlicht ist, also im Repository unter „data“ liegt.</p>' +
       '<h4>QR-Karten drucken</h4>' +
@@ -7332,6 +7478,7 @@ body {
     initBildersammlung();
     initQr();
     initDruck();
+    initVorschau();
     initManual();
     initImageLightbox();
     updateStatus();

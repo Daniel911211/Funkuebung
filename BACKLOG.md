@@ -48,9 +48,9 @@ verlässlichen reinen Distanzmodus bietet und der ursprüngliche Auslöser (Umwe
   Straßenverbindung nehmen. Prüfen, ob OSRM-Profil/Parameter das leisten
   (z. B. `exclude`, anderes Profil) oder ein anderer Routing-Ansatz nötig ist.
 
-### [ ] GPS-Standortprüfung an den Stationen (Muss)
+### [x] GPS-Standortprüfung an den Stationen (Muss)
 
-**Status:** offen · am 2026-12-23 vom Nutzer als **Muss** festgelegt (zweiter
+**Status:** erledigt mit index v1.41.0 / station v1.5.0 (2026-12-23) · ursprünglich am 2026-12-23 vom Nutzer als **Muss** festgelegt (zweiter
 Prüfbericht, Punkt J) · gebündelt umsetzen · Priorität: hoch · ersetzt die
 frühere Fassung „später fachlich ausarbeiten"
 
@@ -271,9 +271,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: niedrig
 - **Vorab klären:** Nur noch die Platzierung. Vorschlag: Auswahl neben dem
   Suchfeld in der Karte.
 
-### [ ] Planungstool: Vorschau der Stationsseite
+### [x] Planungstool: Vorschau der Stationsseite
 
-**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt A,
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt A,
 vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Im Planungstool Fahrzeug und Station wählen und die Ansicht der
@@ -282,9 +282,9 @@ vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
   Freischalten), ersetzt es nicht. Darstellung muss der echten `station.html`
   entsprechen; `data/uebung.json` unberührt.
 
-### [ ] Funkaufträge an feste Stationskennung binden
+### [x] Funkaufträge an feste Stationskennung binden
 
-**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt B,
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt B,
 vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: hoch
 
 - **Ziel:** Funkaufträge hängen an der festen Kennung der Station (`id`) statt
@@ -296,18 +296,18 @@ vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: hoch
   Stationsnummer) unverändert. Im Test am 2026-12-23 zeigte ein Funkauftrag
   nach dem Löschen von Station 1 ohne Meldung auf eine andere Station.
 
-### [ ] Stationsplanung: Zählung und Fahrzeugrouten sofort aktualisieren
+### [x] Stationsplanung: Zählung und Fahrzeugrouten sofort aktualisieren
 
-**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt D,
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt D,
 vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Zählung „Stationen vollständig" und Liste „Automatische
   Fahrzeugrouten" nach jeder Änderung (z. B. Adresse) neu aufbauen, nicht erst
   nach dem Neuladen.
 
-### [ ] Druck/Export: Abgleich der Planung mit dem Live-Stand
+### [x] Druck/Export: Abgleich der Planung mit dem Live-Stand
 
-**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt E,
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt E,
 vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Der Bereich Druck/Export liest die veröffentlichte
@@ -318,9 +318,9 @@ vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
   Zeitpunkt). **Lädt nichts hoch**, nur lesend. Lösungssatz weiterhin nie im
   Klartext in der Datei.
 
-### [ ] Lösungssatz: längerer Satz gilt als fertig
+### [x] Lösungssatz: längerer Satz gilt als fertig
 
-**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt F,
+**Status:** erledigt mit index v1.41.0 · testweise, zurücknehmbar über `LANGER_SATZ_IST_FERTIG` (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt F,
 vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Ist der Satz länger als die Zahl der Plätze, gilt der Bereich als
@@ -340,18 +340,18 @@ vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: mittel
   liegt.
 - **Randbedingungen:** **Darstellung vor dem Bau dem Nutzer zeigen.**
 
-### [ ] Funkaufträge: Erklärtext kürzen
+### [x] Funkaufträge: Erklärtext kürzen
 
-**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt L,
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt L,
 vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: niedrig
 
 - **Ziel:** Erklärtext im Bereich Funkaufträge ersetzen durch: „Der Sender
   sieht das Wort an seiner Station und funkt es. Der Empfänger gibt es ein, dann
   wird der Code frei." Der übrige Inhalt kommt ins Handbuch.
 
-### [ ] Grunddaten: „Gespeichert um …" statt Knopf „Speichern"
+### [x] Grunddaten: „Gespeichert um …" statt Knopf „Speichern"
 
-**Status:** offen · vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt M,
+**Status:** erledigt mit index v1.41.0 (2026-12-23) · ursprünglich vorgemerkt am 2026-12-23 (zweiter Prüfbericht, Punkt M,
 vom Nutzer ausgewählt) · gebündelt umsetzen · Priorität: niedrig
 
 - **Ziel:** Knopf „Speichern" in den Grunddaten entfällt; stattdessen steht

@@ -281,7 +281,7 @@ Token-Werte wie der `:root`-Block in `index.html`.
   Innen: `{ app, version, generatedAt,
   meta:{name,date,time,channels:[{tmo,dmo}]},
   vehicles:[{id,type,callsign}],
-  stations:[{nr,id,title,task,address,hideLagebild,elwCodeDirect,images:[{url,title,vehicleIds}]}],
+  stations:[{nr,id,title,task,address,gps:{lat,lng,radius},hideLagebild,elwCodeDirect,images:[{url,title,vehicleIds}]}],
   assignments:{ fhzId:{ stationNr:{char,code,laufnr} } } }`. `meta.channels`
   (befüllte Funkkanäle, ohne interne id) ab index v1.31.0 für `elw.html`;
   `meta.leader` (Übungsleitung) wird seit index v1.40.0 **nicht mehr exportiert**
@@ -305,6 +305,16 @@ Token-Werte wie der `:root`-Block in `index.html`.
   Wer in `station.html` ids/Klassen der Gates, `.st-no`, `.relay-word` oder
   `.letter` ändert, muss `testStation` mitziehen. „Planung exportieren" bleibt
   immer offen.
+- **GPS-Standortprüfung (ab index v1.41.0 / station v1.5.0, Muss laut Nutzer):**
+  `stations[].gps` = Kartenpunkt + Radius in Metern. `station.html` öffnet erst im
+  Umkreis und nennt vorher weder Einsatzort noch Aufgabe; Mastercode öffnet ohne
+  GPS. Station ohne Kartenpunkt = unvollständig. Standort nie speichern/übertragen.
+  Fehlt `gps` (Alt-Export) → keine Prüfung.
+- **Vollständigkeit:** einzige Quelle ist `stationProblems` (index v1.41.0).
+- **Funkaufträge** verweisen in der Planung über `stationId`; `stationNr` wird beim
+  Laden daraus abgeleitet und nicht gespeichert.
+- **Vorschau** (index v1.41.0) nutzt wie „Übung testen" die echte `station.html`
+  (`funkuebungTestDaten`/`funkuebungTestStandort`), keine zweite Darstellung bauen.
 - **Mischung (ab index v1.40.0):** `mixedOrder` verteilt die Zeichen innerhalb des
   Fahrzeugblocks gemischt, fest je Übungstitel + Datum + Fahrzeug + Stationszahl.
 - **Speichern:** Planungsdaten immer über `storePlan` schreiben (zieht

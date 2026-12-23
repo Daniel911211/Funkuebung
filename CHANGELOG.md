@@ -11,6 +11,27 @@ Datei-Kopf synchron halten; den neuen Eintrag hier oben ergänzen.
 
 ## index.html (Planungstool)
 
+Stand 1.41.0 (Punkte aus dem zweiten Prüfbericht vom 2026-12-23):
+- **GPS-Standortprüfung**: Export je Station optional `gps:{lat,lng,radius}`
+  (Kartenpunkt + „GPS-Radius" der Routenplanung). Eine Station ohne Kartenpunkt
+  gilt als unvollständig und stoppt den Export. „Übung testen" prüft außerhalb und
+  innerhalb des Radius. Hinweis in Druck/Export, wenn kein Mastercode gepflegt ist.
+- **Vorschau der Stationsseite** (Stations-Detail und Druck/Export): zeigt die echte
+  `station.html` mit der aktuellen Planung, auch wenn noch etwas fehlt
+  (`buildUebung(true)`), samt Antworten zum Durchklicken.
+- **Funkaufträge hängen an der Stations-id** (`stationId` statt `stationNr`,
+  Umstellung alter Daten beim Start). Vor dem Löschen einer Station nennt das Tool
+  die betroffenen Funkaufträge. Export unverändert.
+- **Live-Stand** in Druck/Export: Inhaltsvergleich der veröffentlichten
+  `data/uebung.json` mit der Planung (grün/gelb/nicht abrufbar), nur lesend.
+- **Längerer Lösungssatz gilt als fertig** („n Zeichen für die Übungsleitung"),
+  testweise; zurücknehmbar über `LANGER_SATZ_IST_FERTIG`.
+- **Vollständigkeit aus einer Quelle** (`stationProblems`); der Export nennt je
+  Station, was fehlt. Zählung „Stationen vollständig" und Fahrzeugrouten ziehen
+  sofort nach.
+- **Grunddaten**: „Gespeichert um …" statt Knopf „Speichern".
+- **Funkaufträge**: Erklärtext gekürzt, Rest im Handbuch. Handbuch nachgezogen.
+
 Stand 1.40.0 (Punkte aus dem Prüfbericht vom 2026-12-23):
 - **„Übung testen"** (Druck/Export, `runUebungTest`): öffnet für jedes aktive
   Fahrzeug und jede Station die echte `station.html` unsichtbar, reicht die noch
@@ -772,6 +793,12 @@ dreigeteilte Kopfzeile, Handbuch-Overlay, Button-System, Funkkanal-Matrix.
 
 > Eigene Versionierung, unabhängig von `APP_INFO.version` des Planungstools
 > (zentral in `STATION_APP_INFO.version`, im Footer sichtbar).
+
+Stand 1.5.0 (GPS-Standortprüfung): Enthält die Station `gps:{lat,lng,radius}`, öffnet
+sie sich erst im Umkreis; vorher stehen dort weder Einsatzort noch Aufgabe. Hinweise
+für „zu weit weg", ungenaues GPS und verweigerte Freigabe, dazu „Standort erneut
+prüfen". Der Mastercode öffnet die Station ohne GPS (danach normaler Ablauf). Der
+Standort bleibt auf dem Gerät. Alt-Exporte ohne `gps` laufen ohne Prüfung.
 
 Stand 1.4.0 (Punkte aus dem Prüfbericht vom 2026-12-23): Kommen die Übungsdaten
 nicht an, nennt die Seite fehlenden Empfang als möglichen Grund und bietet
