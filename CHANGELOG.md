@@ -11,6 +11,32 @@ Datei-Kopf synchron halten; den neuen Eintrag hier oben ergänzen.
 
 ## index.html (Planungstool)
 
+Stand 1.40.0 (Punkte aus dem Prüfbericht vom 2026-12-23):
+- **„Übung testen"** (Druck/Export, `runUebungTest`): öffnet für jedes aktive
+  Fahrzeug und jede Station die echte `station.html` unsichtbar, reicht die noch
+  nicht veröffentlichte Übungsdatei herein (`window.funkuebungTestDaten`) und
+  bedient sie wie eine Besatzung. Erwartungswerte kommen aus der Planung. Der
+  Export der Stationsdaten ist gesperrt, bis der Test bestanden ist, und sperrt
+  sich nach jeder Planungsänderung sowie nach dem Neuladen wieder. „Planung
+  exportieren" bleibt immer offen. Unvollständige Funkaufträge fallen jetzt beim
+  Test auf (früher fielen sie beim Export still weg).
+- **Lösungszeichen gemischt** (`mixedOrder`): feste Blöcke je Fahrzeug bleiben,
+  innerhalb des Blocks ist die Reihenfolge gemischt und je Planung stabil. Der
+  Positionscode bleibt die Stelle im Satz. Neuer, nicht blockierender Hinweis in
+  der Übersicht: „Stationen ohne Freigabe per Funk".
+- **Export bricht bei zu kurzem Lösungssatz ab** und nennt die fehlenden Zeichen;
+  zu lange Sätze bleiben erlaubt.
+- **Leeres oder halb ausgefülltes Rätsel / leere Auswahlfrage** macht die Station
+  unvollständig (`taskBlockProblem`), Hinweis direkt am Aufgaben-Block. Status und
+  Zählung ziehen jetzt auch beim Tippen in Rätsel- und Fragenfeldern nach.
+- **Funkaufträge: Funkkanal (optional)** aus den Grunddaten. Export optional
+  `channel` in `relaySend`/`relayRecv`.
+- **Name der Übungsleitung** (`meta.leader`) wird nicht mehr exportiert.
+- **Sicherungs-Erinnerung**: Knopf „Planung sichern" in der Kopfzeile, solange
+  sich die Planung seit dem letzten Export/Import geändert hat.
+- **Adresssuche**: Ort wählbar, „Neuhof" (voreingestellt) oder „Anderer Ort".
+- **Handbuch** gefüllt (alle Kapitel).
+
 Stand 1.39.0 (Satzsammlung mit Kategorien): Die Satzsammlung (Overlay
 „Lösungssatz erfassen") ist jetzt nach **Kategorien** gruppiert: `fhz4`
 („4 Fahrzeuge · 32 Zeichen"), `fhz5` („5 Fahrzeuge · 40 Zeichen"), `fhz6`
@@ -746,6 +772,16 @@ dreigeteilte Kopfzeile, Handbuch-Overlay, Button-System, Funkkanal-Matrix.
 
 > Eigene Versionierung, unabhängig von `APP_INFO.version` des Planungstools
 > (zentral in `STATION_APP_INFO.version`, im Footer sichtbar).
+
+Stand 1.4.0 (Punkte aus dem Prüfbericht vom 2026-12-23): Kommen die Übungsdaten
+nicht an, nennt die Seite fehlenden Empfang als möglichen Grund und bietet
+**„Erneut versuchen"** (Abbruch nach 15 s statt endlosem Laden). Umschalter **Helle/Dunkle
+Ansicht** (Dunkel bleibt Standard, Wahl je Gerät in `station_ansicht_v1`), kleine
+Beschriftungen kontrastreicher. Funkaufträge zeigen den vorgegebenen Funkkanal
+(`channel`, optional). Beim Lösungszeichen steht der **Positionscode zum
+Mitnotieren**, weil die Zeichen seit index v1.40.0 gemischt verteilt sind. Mit dem
+Zusatz `&test=…` übernimmt die Seite die Daten vom Planungstool („Übung testen");
+ohne ihn unverändert. Gate-/Code-Logik unverändert, Alt-Exporte bleiben lesbar.
 
 Stand 1.3.0 (Gate-Anweisungstexte aus der Zelle + Karten-Abstände + Sender-Notier-
 Hinweis): **A)** Die Freischalt-Gates zeigen ihren Hinweistext jetzt aus der Zelle

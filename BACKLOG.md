@@ -79,9 +79,9 @@ verlässlichen reinen Distanzmodus bietet und der ursprüngliche Auslöser (Umwe
   ändern · Codes exakt passend zu station.html · Lösungssatz nie im Klartext in
   `data/uebung.json` · nur für ELW/Übungsleitung, nicht für Teilnehmer.
 
-### [ ] Funkaufträge: vorgegebener Funkkanal je Funkauftrag
+### [x] Funkaufträge: vorgegebener Funkkanal je Funkauftrag
 
-**Status:** offen · vorgemerkt am 2026-12-23 (aus dem Prüfbericht, vom Nutzer
+**Status:** erledigt mit index v1.40.0 / station v1.4.0 · Auswahl je Kanalzeile getrennt nach TMO/DMO, Anzeige bei Sender **und** Empfänger auf der Stationsseite, nicht in `elw.html` (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (aus dem Prüfbericht, vom Nutzer
 ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität: mittel
 
 - **Ziel:** Je Funkauftrag kann im Planungstool ein Funkkanal vorgegeben werden.
@@ -102,9 +102,9 @@ ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität: mitte
 - **Vorab klären:** Anzeige auch beim Empfänger und in `elw.html`? · Auswahl je
   Kanalzeile getrennt nach TMO/DMO oder ganze Zeile?
 
-### [ ] Planung: Erinnerung an die Sicherung (Planung exportieren)
+### [x] Planung: Erinnerung an die Sicherung (Planung exportieren)
 
-**Status:** offen · vorgemerkt am 2026-12-23 (aus dem Prüfbericht, Punkt 3, vom
+**Status:** erledigt mit index v1.40.0 · gelber Knopf „Planung sichern" in der Kopfzeile (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (aus dem Prüfbericht, Punkt 3, vom
 Nutzer ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität: mittel
 
 - **Ziel:** Das Planungstool erinnert an die Sicherung der Planung, wenn seit
@@ -123,9 +123,9 @@ Nutzer ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität
   aufnehmen? (im Prüfbericht Teil von Punkt 3, vom Nutzer nicht ausdrücklich
   gewählt)
 
-### [ ] Lösungssatz: Zeichen je Fahrzeug gemischt auf die Stationen verteilen
+### [x] Lösungssatz: Zeichen je Fahrzeug gemischt auf die Stationen verteilen
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 1, vom Nutzer
+**Status:** erledigt mit index v1.40.0 / station v1.4.0 · Mischung fest je Übungstitel, Datum, Fahrzeug und Stationszahl; Stationsseite nennt den Positionscode beim Zeichen zum Mitnotieren (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 1, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: hoch
 
 - **Ziel:** Innerhalb eines Fahrzeugs liegen die Zeichen nicht mehr in
@@ -144,9 +144,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: hoch
   Verteilung, kein Neuwürfeln bei jedem Export) · Darstellung in der
   Lösungssatz-Übersicht.
 
-### [ ] station.html: verständliche Meldung bei Ladefehler mit „Erneut versuchen"
+### [x] station.html: verständliche Meldung bei Ladefehler mit „Erneut versuchen"
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 5, vom Nutzer
+**Status:** erledigt mit station v1.4.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 5, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Kommen die Übungsdaten nicht an, nennt die Stationsseite fehlenden
@@ -154,9 +154,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: mittel
 - **Randbedingungen / „Nicht ändern":** Kein Offline-Speicher, kein
   localStorage; Gate-/Code-Logik unverändert; nur `station.html`.
 
-### [ ] Export: Abbruch bei zu kurzem Lösungssatz
+### [x] Export: Abbruch bei zu kurzem Lösungssatz
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 6, vom Nutzer
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 6, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Reicht der Lösungssatz nicht für alle aktiven Fahrzeuge × Stationen,
@@ -168,7 +168,7 @@ ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 ### [ ] elw.html: einklappbare Fahrzeuge, Stand und Uhrzeiten
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 8, vom Nutzer
+**Status:** offen, Entwurf liegt dem Nutzer vor · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 8, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Fahrzeugkarten einklappbar, je Fahrzeug Stand „n von N erledigt",
@@ -180,9 +180,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: mittel
   - Die weiter unten vorgemerkten ELW-Wünsche (Stationsübersicht, Links/QR je
     Fahrzeug) bleiben davon unberührt.
 
-### [ ] station.html: Hell-Dunkel-Umschalter und deutlichere Beschriftungen
+### [x] station.html: Hell-Dunkel-Umschalter und deutlichere Beschriftungen
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 10, vom Nutzer
+**Status:** erledigt mit station v1.4.0 · Wahl wird je Gerät gemerkt (`station_ansicht_v1`) (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 10, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: niedrig
 
 - **Ziel:** Umschalter auf helle Darstellung für Übungen bei Tageslicht; kleine
@@ -193,9 +193,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: niedrig
 - **Vorab klären:** Merken der Wahl (die Stationsseite nutzt bisher kein
   localStorage) oder Umschalten je Seitenaufruf.
 
-### [ ] Export: Name der Übungsleitung nicht mehr exportieren
+### [x] Export: Name der Übungsleitung nicht mehr exportieren
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 12, vom Nutzer
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 12, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** `meta.leader` bleibt nur in der Planung und entfällt im
@@ -205,9 +205,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: mittel
   lesbar. `CLAUDE.md` (Datenmodell) beim Umsetzen mit anpassen. Der Name bleibt
   im bisherigen Git-Verlauf stehen.
 
-### [ ] Planungstool: Knopf „Übung testen" schaltet den Export frei
+### [x] Planungstool: Knopf „Übung testen" schaltet den Export frei
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 15, vom Nutzer
+**Status:** erledigt mit index v1.40.0 / station v1.4.0 · bedient die echte `station.html` im unsichtbaren Rahmen, kein doppelter Code (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 15, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: hoch – vor den übrigen Punkten
 
 - **Ziel:** Knopf „Übung testen" im Bereich Druck/Export spielt die Übung durch
@@ -224,9 +224,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: hoch – vor den übrigen Pun
 - **Vorab klären:** Test nutzt die echte Freischaltlogik von `station.html`
   (Hash-/Code-Vergleich) – wie ohne doppelten Code einbinden?
 
-### [ ] Handbuch (`MANUAL_CONTENT`) füllen
+### [x] Handbuch (`MANUAL_CONTENT`) füllen
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 20, vom Nutzer
+**Status:** erledigt mit index v1.40.0 · nach dem Umbau von `elw.html` (Punkt 8) das Kapitel „Druck / Export" ergänzen (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 20, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: niedrig – ganz zum Schluss
 
 - **Ziel:** Die eingebaute Bedienungsanleitung des Planungstools schreiben
@@ -234,9 +234,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: niedrig – ganz zum Schluss
 - **Randbedingungen:** Erst nach Umsetzung der übrigen vorgemerkten Punkte,
   damit der neue Stand beschrieben wird.
 
-### [ ] Stationsplanung: leeres Rätsel / leere Auswahlfrage gilt als unvollständig
+### [x] Stationsplanung: leeres Rätsel / leere Auswahlfrage gilt als unvollständig
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 21, vom Nutzer
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 21, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: mittel
 
 - **Ziel:** Ist bei Aufgabentyp Rätsel oder Multiple-Choice kein Inhalt gepflegt
@@ -246,9 +246,9 @@ ausgewählt) · gebündelt umsetzen · Priorität: mittel
   2026-12-23 bestätigt: Station mit leerem MC-Block zählte als vollständig und
   wurde ohne Aufgabe exportiert.
 
-### [ ] Routenplanung: Ort der Adresssuche wählbar
+### [x] Routenplanung: Ort der Adresssuche wählbar
 
-**Status:** offen · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 22, vom Nutzer
+**Status:** erledigt mit index v1.40.0 (2026-12-23) · ursprünglich · vorgemerkt am 2026-12-23 (Prüfbericht Punkt 22, vom Nutzer
 ausgewählt) · gebündelt umsetzen · Priorität: niedrig
 
 - **Ziel:** Die Adresssuche in der Karte hängt nicht mehr fest „Neuhof,

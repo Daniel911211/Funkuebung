@@ -189,7 +189,8 @@ nicht hart kodieren. `station.html` hält dieselbe Optik eigenständig.
 - **Akzent (Feuerwehr-Rot):** `--red` #861619, `--red-strong` #a11f27 (Hover),
   `--red-soft` rgba(134,22,25,.18).
 - **Statusfarben:** Offen `--status-open` #6b727c · In Bearbeitung
-  `--status-prog` #e0a32e · Vollständig `--status-done` #3fae6b.
+  `--status-prog` #e0a32e · Vollständig `--status-done` #3fae6b · Fehler/Test nicht
+  bestanden (Schrift) `--status-bad` #e0616a.
 - **Buttons (Semantik → Farbe):**
   - primary = Rot (`--red`): Haupt/Speichern/Hinzufügen
   - secondary = Anthrazit (`--btn-neutral` #2a2f37): neutral
@@ -226,6 +227,8 @@ nicht hart kodieren. `station.html` hält dieselbe Optik eigenständig.
   Speicherung im Station-Objekt (`renderStationRiddles`/`updateRiddle`).
 
 **`station.html` (Teilnehmeransicht):**
+- `.kopfzeile`: Übungsdaten + Umschalter Helle/Dunkle Ansicht (ab v1.4.0; heller
+  Token-Satz unter `:root[data-ansicht="hell"]`, Dunkel ist Standard).
 - `.topbar` (Flex): `.st-no` (rotes Quadrat = **Laufnummer**) + `h1`
   (**Einsatzort/Adresse**) + `.veh` (Fahrzeug · Funkrufname).
 - `.grid` (1 Spalte mobil, ab 760px 2 Spalten): **Aufgabe**-Karte +
@@ -273,12 +276,13 @@ Token-Werte wie der `:root`-Block in `index.html`.
 - **`data/uebung.json`-Format:** äußere Hülle
   `{ app:"EA-Funkuebung-Planungstool", format:"b64", payload:<Base64(UTF-8-JSON)> }`.
   Innen: `{ app, version, generatedAt,
-  meta:{name,date,time,leader,channels:[{tmo,dmo}]},
+  meta:{name,date,time,channels:[{tmo,dmo}]},
   vehicles:[{id,type,callsign}],
   stations:[{nr,id,title,task,address,hideLagebild,elwCodeDirect,images:[{url,title,vehicleIds}]}],
-  assignments:{ fhzId:{ stationNr:{char,code,laufnr} } } }`. `meta.leader`
-  (Übungsleitung) und `meta.channels` (befüllte Funkkanäle, ohne interne id) ab
-  index v1.31.0 für `elw.html`; ältere Exporte ohne `channels` → Fallback-Hinweis.
+  assignments:{ fhzId:{ stationNr:{char,code,laufnr} } } }`. `meta.channels`
+  (befüllte Funkkanäle, ohne interne id) ab index v1.31.0 für `elw.html`;
+  `meta.leader` (Übungsleitung) wird seit index v1.40.0 **nicht mehr exportiert**
+  (nur noch in Alt-Exporten); ältere Exporte ohne `channels` → Fallback-Hinweis.
   `stations[].hideLagebild`/`elwCodeDirect` ab index v1.33.0 (siehe Rätsel);
   `elwCodeDirect` seit index v1.37.0 ohne UI-Feld und konstant `false` (bleibt nur
   aus Kompatibilität zu Alt-Lesern im Export, `elw.html` unverändert).
@@ -289,6 +293,24 @@ Token-Werte wie der `:root`-Block in `index.html`.
   Station ohne Adresse gilt als „in Bearbeitung" und verhindert den Export (wirkt
   auch auf die Status-Pillen). Keine Beispieladressen einsetzen (Fallback-Anzeige
   bleibt bei fehlenden Echtdaten).
+  Seit index v1.40.0 außerdem: **Abbruch bei zu kurzem Lösungssatz** (zu lang ist
+  erlaubt) und bei leerem/halb gepflegtem Rätsel oder MC-Block (`taskBlockProblem`).
+- **„Übung testen" (ab index v1.40.0):** Der Export der Stationsdaten ist gesperrt,
+  bis `runUebungTest` für den aktuellen Planungsstand bestanden ist. Der Test
+  bedient die echte `station.html` im unsichtbaren Rahmen (`&test=…`,
+  `window.funkuebungTestDaten`) – **keine zweite Freischaltlogik** in `index.html`.
+  Wer in `station.html` ids/Klassen der Gates, `.st-no`, `.relay-word` oder
+  `.letter` ändert, muss `testStation` mitziehen. „Planung exportieren" bleibt
+  immer offen.
+- **Mischung (ab index v1.40.0):** `mixedOrder` verteilt die Zeichen innerhalb des
+  Fahrzeugblocks gemischt, fest je Übungstitel + Datum + Fahrzeug + Stationszahl.
+- **Speichern:** Planungsdaten immer über `storePlan` schreiben (zieht
+  Sicherungs-Erinnerung und Export-Sperre nach). Geräte-Merker, die nicht zur
+  Planung gehören, **ohne** Präfix `funkuebung_` (`planungstool_sicherung_v1`,
+  `station_ansicht_v1`).
+- **Funkkanal je Funkauftrag (ab index v1.40.0):** `channel` = `<Kanal-id>|tmo|dmo`
+  in der Planung, Export optional als Text in `relaySend`/`relayRecv`; Auswahl nur
+  aus den Grunddaten.
 - **Rätsel-Felder (ab index v1.33.0):** Pflege je Station im Stations-Detail
   (`riddle` im Station-Objekt: `scope` „all"/„selected", `vehicleIds`, je Seite `fhz`/
   `elw` = `{q,mode,options,answer,correct,hint}`; `hint` = optionale Anweisung an
