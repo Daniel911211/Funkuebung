@@ -79,6 +79,29 @@ verlässlichen reinen Distanzmodus bietet und der ursprüngliche Auslöser (Umwe
   ändern · Codes exakt passend zu station.html · Lösungssatz nie im Klartext in
   `data/uebung.json` · nur für ELW/Übungsleitung, nicht für Teilnehmer.
 
+### [ ] Funkaufträge: vorgegebener Funkkanal je Funkauftrag
+
+**Status:** offen · vorgemerkt am 2026-12-23 (aus dem Prüfbericht, vom Nutzer
+ausgewählt) · gebündelt mit dem nächsten Patch umsetzen · Priorität: mittel
+
+- **Ziel:** Je Funkauftrag kann im Planungstool ein Funkkanal vorgegeben werden.
+  Die Stationsseite zeigt ihn dem Sender in der Karte „Funkauftrag" mit an
+  (z. B. „… per Funk an LF durchgeben, auf <Kanal>"), damit die Besatzung auch
+  das Umschalten am Gerät übt.
+- **Randbedingungen / „Nicht ändern":**
+  - Zur Auswahl stehen **ausschließlich die Funkkanäle aus den Grunddaten der
+    jeweiligen Übung** (`radioChannels`, TMO/DMO). **Keine fest hinterlegten
+    Kanäle** im Code, keine Beispielwerte.
+  - Kanalvorgabe ist **optional**; ohne Vorgabe bleibt die Anzeige wie bisher
+    (Alt-Exporte und alte Leser kompatibel, neues Exportfeld optional).
+  - Wird ein in einem Funkauftrag gewählter Kanal in den Grunddaten geändert
+    oder gelöscht, muss das im Funkauftrag sichtbar werden (kein verwaister
+    Kanal im Export).
+  - Reine Anzeige: keine Prüfung, ob der Kanal eingehalten wurde. Funkwort-,
+    Hash- und Gate-Logik sowie `from`/`to` unverändert.
+- **Vorab klären:** Anzeige auch beim Empfänger und in `elw.html`? · Auswahl je
+  Kanalzeile getrennt nach TMO/DMO oder ganze Zeile?
+
 ### [ ] ELW-Koordination – Ausbauideen (Folgepunkte)
 
 **Status:** offen · Grundseite `elw.html` erledigt (siehe „Erledigt"), Ausbau später
