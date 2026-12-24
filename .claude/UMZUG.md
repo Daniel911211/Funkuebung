@@ -1,5 +1,8 @@
 # Umzug auf das gemeinsame Team – Funkuebung
 
+**Umgestellt am 24.12.2026.** Die alten Dateien sind gelöscht und stehen im Git-Verlauf.
+
+
 Stand: 2026-12-24, Branch `claude/neues-team`. Die alten Helfer sind noch da,
 Verweise sind noch nicht geändert. Nach dem Umzug kann diese Datei weg.
 

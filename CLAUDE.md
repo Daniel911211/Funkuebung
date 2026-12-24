@@ -33,26 +33,26 @@ Mit dem Merge des Branches `claude/funny-lovelace-Ljjaw` nach `main` sind live
   → alte Leser kompatibel); station.html liest Zelle vor Station. Sichtbares Feld
   „Aufgabe" heißt seit v1.35.2 **„Stationsüberschrift"** (intern `title`).
 
-## Projekt-Agenten (`.claude/agents/`)
+## Team
 
-Feste Subagenten mit klaren Rollen (Details in der jeweiligen Datei):
-- **Umsetzend:** **`programmierer`** – setzt Patches um, hat die
-  Hauptverantwortung fürs Programmieren · **`design`** – UI/UX-Designer, setzt
-  Optik/Layout/Bedienung um und arbeitet dabei dem Programmierer zu (meldet
-  fertige Teile an ihn, NICHT direkt an den Prüfer) · **`handbuch`** – schreibt
-  die eingebaute Bedienungsanleitung.
-- **Prüfend/lesend:** **`pruefer`** – Regel-/Strukturprüfung **inkl.
-  Styleguide/Optik** (seit 2026-07-19); Standard-Kontrolle jedes Patches ·
-  **`test`** – Verhaltenstests per Node-Harness, **nur auf Anforderung**: wenn
-  der Nutzer es ausdrücklich verlangt ODER der Prüfer bei einem großen Problem
-  konkrete Repro-Belege braucht (nicht Teil jeder Runde).
-- **Beratend:** **`uebungsdesigner`** – fachliche Übungsinhalte.
+Hier arbeitet das gemeinsame Team aus dem Plugin `daniels-werkzeuge` (Skill
+`daniels-werkzeuge:team`). Das Projektwissen je Rolle steht in
+`.claude/TEAMWISSEN.md` und geht den allgemeinen Rollen vor.
+- **Umsetzend:** **Entwickler** – setzt Patches um, auch die Vorgaben des
+  Designers · **Designer** – macht Vorgaben für Optik/Layout/Bedienung, ändert
+  keinen Code · **Doku** – schreibt die eingebaute Bedienungsanleitung.
+- **Prüfend/lesend:** **Prüfer** – Regel-/Strukturprüfung **inkl.
+  Styleguide/Optik**; Standard-Kontrolle jedes Patches · **Tester** –
+  Verhaltenstests per Node-Harness, **nur auf Anforderung**: wenn der Nutzer es
+  ausdrücklich verlangt ODER der Prüfer bei einem großen Problem konkrete
+  Repro-Belege braucht (nicht Teil jeder Runde).
+- **Beratend:** **`uebungsdesigner`** – fachliche Übungsinhalte (Sonderrolle in
+  `.claude/agents/`).
 
-Die Agenten dürfen miteinander reden (Vermittlung über die Hauptsitzung):
-Der Programmierer bündelt seinen und den Design-Anteil und reicht den
-Gesamtstand beim Prüfer (und ggf. Test-Agent) ein; umsetzende Agenten bessern
-nach, bis BESTANDEN. **Commit/Push/Merge macht ausschließlich die Hauptsitzung**
-nach Freigabe des Nutzers; kein Agent verändert `data/uebung.json`.
+Alle sprechen über den Teamleiter (den Chat): Der Entwickler bündelt den
+Gesamtstand für den Prüfer (und ggf. Tester) und bessert nach, bis BESTANDEN.
+**Commit/Push/Merge macht ausschließlich der Teamleiter** nach Freigabe des
+Nutzers; kein Mitglied verändert `data/uebung.json`.
 
 ## Backlog / Vormerkungen (WICHTIG)
 

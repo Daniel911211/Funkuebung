@@ -9,6 +9,8 @@ wiederholt. Diese Regeln gehen den allgemeinen Rollendateien vor.
 Dieses Repository ist öffentlich: keine Namen, Adressen, Rufnummern, Lösungen
 oder Zugangsdaten in diese Datei.
 
+Fehlt in deinem Chat der Skill `daniels-werkzeuge:team`: Dem Nutzer sagen, dass das Plugin aus dem Repo Daniel911211/Claude-Werkzeuge auf diesem Gerät installiert oder aktualisiert werden muss.
+
 ## Alle
 
 - Statische GitHub-Pages-App ohne Build-Schritt, Vanilla-JS, alles inline:
