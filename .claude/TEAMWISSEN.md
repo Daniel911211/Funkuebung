@@ -21,6 +21,8 @@ Fehlt in deinem Chat der Skill `daniels-werkzeuge:team`: Dem Nutzer sagen, dass 
 - **`data/uebung.json` niemals verändern** (Live-Daten des Nutzers). Einzige
   Ausnahme: Der Auftrag des Nutzers ist ausdrücklich das Hochladen neuer
   Übungsdaten; das macht nur der Teamleiter.
+- **Entschieden (24.12.2026):** Die Kopfdaten in `data/uebung.json` bleiben, wie sie
+  sind. Der Nutzer kennt den Inhalt. Nicht erneut nachfragen.
 - **Nicht committen, pushen oder mergen.** Das macht ausschließlich der
   Teamleiter nach Prüfung und Freigabe des Nutzers. Das gilt auch für den
   Entwickler: kein eigener Commit, auch nicht lokal.
@@ -78,6 +80,7 @@ Fehlt in deinem Chat der Skill `daniels-werkzeuge:team`: Dem Nutzer sagen, dass 
   Code-Stil: String-Konkatenation, `var`, deutsche Kommentare.
 - Keine neuen hartkodierten Farben, Radien oder Schatten. Fehlt ein Token für einen
   neuen Zweck: Teamleiter fragen, statt hart zu kodieren.
+- Die Nummer legt der Teamleiter fest und nennt sie im Auftrag.
 - Version bumpen: `APP_INFO.version`, `STATION_APP_INFO.version` bzw.
   `ELW_APP_INFO.version` **und** die Versionszeile im Datei-Kopf. Bump und
   „Stand x.y.z“-Eintrag (oben im passenden Abschnitt von `CHANGELOG.md`)
