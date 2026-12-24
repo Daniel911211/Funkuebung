@@ -387,3 +387,12 @@ Versionshistorie in `CHANGELOG.md` ausgelagert ist.
 - Button-Farbregel: primary=rot (Haupt/Speichern/Hinzufügen), secondary=anthrazit
   (neutral), warning=gelb (Hinweis/Prüfen), success=grün, danger=rot-outline
   (destruktiv), disabled=grau.
+
+## Arbeiten im Team (seit 24.12.2026)
+
+- Wird hier etwas gebaut, geändert oder repariert, arbeitet das gemeinsame Team: Skill `daniels-werkzeuge:team`. Der Chat ist der Teamleiter, nur er spricht mit dem Nutzer.
+- **Versionsnummer:** Jedes erstellte oder geänderte Teil bekommt eine, einmal je fertiger Arbeit. Nur der Teamleiter legt sie fest. Neu: 1.0.0, Fehler oder Texte: 1.0.1, neue Funktion: 1.1.0, großer Umbau: 2.0.0. Dazu ein Eintrag in der Änderungsliste. Reine Doku zählt nicht.
+- **Entscheidungen**, die für dieses Projekt weiter gelten, sofort mit Datum und Grund in `.claude/TEAMWISSEN.md` eintragen und nicht erneut erfragen.
+- **Echte Geräte und Websites** (Raspberry Pi, Home Assistant, ESP-Boards, Wix) nur nach einem ausdrücklichen Ja des Nutzers.
+- Eigene Regeln dieses Projekts gehen vor. Hier heißt das: Form und Ort der Nummer stehen oben im Patch-Workflow.
+- Fehlt der Skill in diesem Chat (zum Beispiel in der Cloud): dem Nutzer kurz sagen und nach diesen Regeln selbst arbeiten.
