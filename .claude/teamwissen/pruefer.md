@@ -94,3 +94,4 @@ Gesamtergebnis: BESTANDEN | BESTANDEN MIT HINWEISEN | DURCHGEFALLEN
   Datenverlust, Verhaltensfehler): „An den Tester: bitte Fall X per Harness
   nachstellen (Eingabe/erwartet/tatsächlich)“. Bei kleinen oder rein
   strukturellen Funden nicht.
+- Die 25-Zeilen-Grenze der allgemeinen Rolle gilt hier nicht, wenn sonst Funde wegfallen.

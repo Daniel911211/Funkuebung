@@ -33,7 +33,9 @@ nur Regeln aus `CLAUDE.md`, `BACKLOG.md` und `programmierer.md`.
 | „1.37.0 bei Erstbefüllung“ und „Objekt mit echten Inhalten füllen“ (`handbuch`) | Überholt: Handbuch ist seit index v1.40.0 gefüllt. |
 | Vorstellungstexte der Helfer, „erst CLAUDE.md lesen“, „bereit zur Prüfung“ melden | Steht in den allgemeinen Rollen oder ergibt sich aus dem Ablauf. |
 
-## Nach Daniels Ja löschen
+Neu ergänzt: Der Tester übernimmt keine Inhalte aus `data/uebung.json` in den Bericht.
+
+## Nach Freigabe löschen
 
 - `.claude/agents/design.md`
 - `.claude/agents/handbuch.md`
@@ -58,7 +60,7 @@ nur Regeln aus `CLAUDE.md`, `BACKLOG.md` und `programmierer.md`.
 `CHANGELOG.md`, `station.html`, `elw.html` und `.claude/settings.json` nennen
 keinen Helfer.
 
-## Widersprüche und Fragen an Daniel
+## Widersprüche und Fragen an den Nutzer
 
 1. **Tester:** Bisher nur auf Anforderung. Das neue Team testet sonst nach jeder
    Änderung am Verhalten. Übernommen ist die alte Regel. Soll sie bleiben?

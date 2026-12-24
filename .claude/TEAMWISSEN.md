@@ -74,6 +74,8 @@ oder Zugangsdaten in diese Datei.
 - **Minimal-invasiv:** vorhandene Muster, Helfer und Tokens nutzen
   (`:root`-Tokens, `.veh-chip`, `updateXxx`-Helfer, `escapeHTML`/`escapeAttr`).
   Code-Stil: String-Konkatenation, `var`, deutsche Kommentare.
+- Keine neuen hartkodierten Farben, Radien oder Schatten. Fehlt ein Token für einen
+  neuen Zweck: Teamleiter fragen, statt hart zu kodieren.
 - Version bumpen: `APP_INFO.version`, `STATION_APP_INFO.version` bzw.
   `ELW_APP_INFO.version` **und** die Versionszeile im Datei-Kopf. Bump und
   „Stand x.y.z“-Eintrag (oben im passenden Abschnitt von `CHANGELOG.md`)
@@ -135,6 +137,9 @@ Datenänderungen.
   („z. B. der Positionscode aus dem QR-Plan“).
 - **Sicherheitsmodell korrekt erklären, ohne es zu schwächen.** Keine
   Anleitungen, wie man die Verschleierung umgeht.
+- Unsicher, ob eine Formulierung eine Projektregel verletzt (Sicherheitsmodell,
+  UI-Begriffe): kurze, konkrete Rückfrage an den Teamleiter, nicht raten. Er klärt
+  sie mit dem Prüfer.
 - Handbuch-Änderung = App-Code: `APP_INFO.version` (Minor) und Kopfzeile bumpen,
   „Stand“-Eintrag oben in `CHANGELOG.md` (Abschnitt index.html), dann
   `node --check`. Läuft sie in einem größeren Patch mit, gilt dessen eine Version.
@@ -149,7 +154,7 @@ Datenänderungen.
   und Freigabe des Nutzers. Ein Merge nach `main` ist sofort live.
 - Vor **jedem** Commit prüfen, dass `data/uebung.json` nicht versehentlich dabei ist.
 - **Prüfer:** Standard-Kontrolle **jedes** Patches vor Commit/Merge, nicht nur bei
-  großen Änderungen.
+  großen Änderungen. Gilt auch für kleine Aufgaben, die du sonst allein machst.
 - **Tester:** **nur auf Anforderung**, nicht Teil jeder Runde: wenn der Nutzer es
   ausdrücklich verlangt oder der Prüfer bei einem großen Problem konkrete
   Repro-Belege braucht.

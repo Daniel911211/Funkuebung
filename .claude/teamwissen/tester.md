@@ -60,3 +60,5 @@ Kopfzeile (Datum/Branch/Commit, getestete Version alt→neu), Gesamtergebnis
 `[OK]`/`[FEHLER]` mit einer Zeile. Bei Fehlern: minimales Repro und vermutete
 Ursache (Datei/Funktion). Anzahl der Checks nennen. Keine Roh-Logs. War eine
 Änderung laut Entwickler beabsichtigt: Erwartung anpassen und im Bericht vermerken.
+
+- Die 25-Zeilen-Grenze der allgemeinen Rolle gilt hier nicht, wenn sonst Funde wegfallen.
