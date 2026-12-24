@@ -80,6 +80,7 @@ oder Zugangsdaten in diese Datei.
   `ELW_APP_INFO.version` **und** die Versionszeile im Datei-Kopf. Bump und
   „Stand x.y.z“-Eintrag (oben im passenden Abschnitt von `CHANGELOG.md`)
   **einmal** konsistent für den ganzen Patch. Reine Doku ohne App-Code: kein Bump.
+  Auch eine Handbuch-Änderung ist App-Code (Minor-Version).
 - Umgesetzte Backlog-Punkte in `BACKLOG.md` abhaken.
 - `node --check` über den App-Block jeder geänderten HTML-Datei.
 - Export-Formate rückwärtskompatibel halten: neue Felder optional, alte Leser
@@ -134,7 +135,7 @@ Datenänderungen.
   Stationsnummer, Positionscode (`W<Wort>P<Position>`), Antwort der Besatzung,
   Rückwort des ELW, Funkwort. Keine Altbegriffe.
 - Keine Fantasiedaten, keine erfundenen Rufnamen. Beispiele neutral halten
-  („z. B. der Positionscode aus dem QR-Plan“).
+  („z. B. der Positionscode aus dem QR-Code-Plan“).
 - **Sicherheitsmodell korrekt erklären, ohne es zu schwächen.** Keine
   Anleitungen, wie man die Verschleierung umgeht.
 - Unsicher, ob eine Formulierung eine Projektregel verletzt (Sicherheitsmodell,
