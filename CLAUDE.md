@@ -392,7 +392,9 @@ Versionshistorie in `CHANGELOG.md` ausgelagert ist.
 
 - Wird hier etwas gebaut, geändert oder repariert, arbeitet das gemeinsame Team: Skill `daniels-werkzeuge:team`. Der Chat ist der Teamleiter, nur er spricht mit dem Nutzer.
 - **Versionsnummer:** Jedes erstellte oder geänderte Teil bekommt eine, einmal je fertiger Arbeit. Nur der Teamleiter legt sie fest. Neu: 1.0.0, Fehler oder Texte: 1.0.1, neue Funktion: 1.1.0, großer Umbau: 2.0.0. Dazu ein Eintrag in der Änderungsliste. Reine Doku zählt nicht.
+- **Versionsnummer sichtbar im Teil** (seit 25.12.2026): Den Platz wählt dieses Projekt frei, zum Beispiel eine Ecke, die Einstellungen, „Info“, Kopf- oder Fußzeile. Schreibweise: `Version 1.2.0`, bei wenig Platz `v1.2.0`, in Dokumenten mit Datum dahinter. Fehlt sie noch, kommt sie mit der nächsten Änderung dazu.
 - **Keine Versionsnummer in Datei- oder Ordnernamen** (seit 25.12.2026). Sie steht in der Änderungsliste oder Doku. Vorhandene Namen nur nach Rückfrage ändern.
+- **Hinweis für den Teamleiter, wo das festgelegt ist:** Alle Regeln zur Versionsnummer stehen im Skill `daniels-werkzeuge:team`, Abschnitt „Versionsnummer“ (Repo `Claude-Werkzeuge`). Der gewählte Platz steht in `.claude/TEAMWISSEN.md` unter „Alle“. Fehlt er dort, beim nächsten Mal festlegen, eintragen und dem Nutzer einmal nennen.
 - **Entscheidungen**, die für dieses Projekt weiter gelten, sofort mit Datum und Grund in `.claude/TEAMWISSEN.md` eintragen und nicht erneut erfragen.
 - **Echte Geräte und Websites** (Raspberry Pi, Home Assistant, ESP-Boards, Wix) nur nach einem ausdrücklichen Ja des Nutzers.
 - Eigene Regeln dieses Projekts gehen vor. Hier heißt das: Form und Ort der Nummer stehen oben im Patch-Workflow.
